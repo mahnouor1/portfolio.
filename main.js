@@ -1,282 +1,348 @@
 /* ==========================================================
-   CONTENT: edit text here. You do not need to touch the layout code below.
+   CONTENT: edit project text here. Layout code is further down.
    ========================================================== */
 
 /*
-  PROJECTS: shown in "Selected work", in this order. The first one is featured on load.
+  PROJECTS: shown in "Selected work", in this order. The first one is selected on load.
 
-  HOW TO ADD A NEW PROJECT
-  1. Put a screenshot in assets/projects/ (WebP or JPG, about 1400px wide).
-  2. Copy one block below, paste it where you want it in the list, and edit the text.
-  3. Fields:
-     title    (required) project name
-     meta     (required) short grey text, e.g. "Solo · 2026"
-     result   (required) one short line with the outcome
-     desc     (required) 2-3 short sentences
-     tags     (required) tech chips; cards show the first 3, the featured panel shows all
-     figures  (optional) big numbers: [["594", "leads processed"], ...]
-     image    (optional) "assets/projects/name.webp". Leave it out (or if the file is
-              missing) and a clean typographic placeholder is shown instead.
-     imageSize(optional) [width, height] of the image in pixels, e.g. [1400, 668]
-     imageAlt (optional) describe the screenshot for screen readers
-     links    (optional) any of: caseStudy, live, code, demo. Leave out what you don't have.
+  HOW TO ADD A PROJECT
+  1. Put a screenshot in assets/projects/ (WebP, about 800-1400px wide).
+  2. Copy one block below, paste it where you want it, and edit it.
+     title     project name
+     tag       label on the coloured chip, e.g. "Live · Skimmy AI"
+     tagType   chip colour: "live" (green), "client" (black), "testing" (grey), "progress" (orange)
+     image     path to the screenshot; leave it out to get a typographic panel instead
+     imageSize [width, height] of the image in pixels
+     imageAlt  what the screenshot shows
+     desc      the full description
+     proof     the one-line metric (optional)
+     stack     tech chips
+     links     [["Link text ↗", "https://..."]] (optional)
+     video     YouTube link shown on the typographic panel (optional)
 
   {
     title: "My new project",
-    meta: "Client · 2026",
-    result: "One line with the outcome.",
-    desc: "What it does. How it works. What changed for the client.",
-    tags: ["n8n", "OpenAI", "Supabase"],
-    image: "assets/projects/my-new-project.webp",
-    imageSize: [1400, 875],
+    tag: "Client · United States",
+    tagType: "client",
+    image: "assets/projects/my-project.webp",
+    imageSize: [800, 500],
     imageAlt: "Dashboard showing ...",
-    links: { live: "https://...", code: "https://github.com/..." },
+    desc: "What it does and how.",
+    proof: "One number that proves it works",
+    stack: ["n8n", "OpenAI"],
+    links: [["See it live ↗", "https://..."]],
   },
 */
 const PROJECTS = [
   {
-    title: "Outbound system for Skimmy.ai",
-    meta: "Solo build · 2026",
-    result: "594 leads processed, 143 qualified, 376 filtered out before any email was sent.",
-    desc: "A lead-gen agent scrapes Google Maps and finds emails. A custom CRM verifies each mailbox and an AI classifier scores leads against the ICPs. n8n and Gemini then write a personalised email, with duplicate-send protection. Built solo in one month and running in production.",
-    tags: ["Next.js", "PostgreSQL", "n8n", "TypeScript", "Go SMTP verifier", "Gemini"],
-    figures: [["594", "leads processed"], ["232", "mailboxes verified"], ["143", "qualified"], ["376", "filtered out"]],
-    image: "assets/projects/skimmy.webp",
-    imageSize: [1400, 668],
-    imageAlt: "Skimmy CRM dashboard with total, qualified and disqualified lead counts",
-    links: { caseStudy: "https://crm-roadmap-xi.vercel.app/" },
+    title: "An outbound system built in one month",
+    tag: "Live · Skimmy AI", tagType: "live",
+    image: "assets/projects/crm.webp", imageSize: [800, 492],
+    imageAlt: "Skimmy CRM dashboard: 142 total leads, 109 qualified, 111 verified emails",
+    desc: "As Lead GTM Engineer I built everything that feeds Skimmy's sales. Hermes finds leads, the CRM imports them, removes duplicates, checks each website and verifies the mailbox, JEV scores them, and n8n + Gemini sends the emails. Sending is capped per inbox so the domain stays healthy.",
+    proof: "142 leads in the CRM · 109 qualified · 111 verified emails",
+    stack: ["n8n", "Gemini", "Custom CRM", "Mailbox verification", "SMTP", "Oracle Cloud VPS"],
+    links: [["See the CRM roadmap ↗", "https://crm-roadmap-xi.vercel.app/"]],
   },
   {
-    title: "WhatsApp AI sales agent",
-    meta: "Hawkr · Client work",
-    result: "Sells and answers customers on WhatsApp in Arabic and English.",
-    desc: "A sales agent that talks to customers on WhatsApp in Arabic and English. Built on the Meta WhatsApp Cloud API and n8n, with a CRM dashboard for the team.",
-    tags: ["WhatsApp Cloud API", "n8n", "CRM dashboard"],
-    // image: "assets/projects/whatsapp.webp",  // add the file, then remove the // on these 3 lines
-    // imageSize: [1400, 875],
-    // imageAlt: "WhatsApp AI sales agent",
+    title: "Hermes, a lead-gen agent you can talk to",
+    tag: "Live · Skimmy AI", tagType: "live",
+    image: "assets/projects/hermes.webp", imageSize: [800, 515],
+    imageAlt: "Hermes Agent console with the lead-engine MCP tools and 53 skills loaded",
+    desc: "Ask for leads in plain English and Hermes starts a background job. It scrapes Google Maps, crawls each business website for contact details and verifies the emails. Every job has a live log, and results land in the CRM.",
+    proof: "Runs on Nous Research's Hermes Agent with my own lead-engine MCP server",
+    stack: ["Hermes Agent", "Gemini", "Maps scraping", "Email verification", "MCP", "VPS"],
   },
   {
-    title: "Telegram voice agent",
-    meta: "Hawkr · Client work",
-    result: "Runs email, scheduling and data tasks from a voice note, with human handoff.",
-    desc: "Send it a voice note and it acts on it: sends emails, books calendar events and updates data. When a request needs a person, it hands off to a human.",
-    tags: ["n8n", "LLM", "Voice"],
-    // image: "assets/projects/telegram.webp",  // add the file, then remove the // on these 3 lines
-    // imageSize: [1400, 875],
-    // imageAlt: "Telegram voice agent",
-    links: { demo: "https://www.youtube.com/watch?v=QwAT6AcMCL4" },
+    title: "JEV, an AI lead classifier that shows its cost",
+    tag: "Live · Skimmy AI", tagType: "live",
+    image: "assets/projects/jev.webp", imageSize: [800, 482],
+    imageAlt: "JEV run: 10 leads classified with ICP, verdict, fit score, tokens and time per lead",
+    desc: "Pick a lead segment and a batch size, press Classify, and it runs in the background. Each lead comes back with the matching ICP, a verdict and a fit score, plus the real tokens, cost and processing time for that lead.",
+    proof: "Last run: 10 leads scored in 7.9 s, about 470 ms per lead, 8,033 tokens",
+    stack: ["Gemini", "ICP scoring", "Job queue", "Cost tracking"],
   },
   {
-    title: "Automated Call Manager",
-    meta: "Purple Store · Flask",
-    result: "Turns a CSV of orders into confirmation calls, with no repeat calls within an hour.",
-    desc: "Upload a CSV of orders and it places automated confirmation calls. It removes duplicate numbers, blocks repeat calls within one hour and exports a status report.",
-    tags: ["Python", "Flask", "Voice calls"],
-    // image: "assets/projects/call-manager.webp",  // add the file, then remove the // on these 3 lines
-    // imageSize: [1400, 875],
-    // imageAlt: "Automated Call Manager",
-    links: { code: "https://github.com/mahnouor1/CALL-AUTOMATION" },
+    title: "Self-hosted LLM on a free GPU",
+    tag: "Testing", tagType: "testing",
+    image: "assets/projects/ollama.webp", imageSize: [900, 174],
+    imageAlt: "Kaggle notebook output: public ngrok endpoint serving qwen3-30b through Ollama, protected by a proxy key",
+    desc: "Model API bills grow with every lead you score. I'm running Qwen3 30B with Ollama on Kaggle's free GPUs (2× NVIDIA T4, 30 GB VRAM), behind a key-protected proxy and an ngrok tunnel so Hermes can call it like any API. Now testing whether its tool calling is reliable enough to replace Gemini.",
+    proof: "Goal: same lead quality at close to zero model cost",
+    stack: ["Ollama", "Kaggle 2× T4", "ngrok", "Tool calling", "Python"],
   },
   {
-    title: "ADDY (Neuro-Nav)",
-    meta: "Team of 2 · 2026",
-    result: "AI mental-health companion with chat, voice and emotion detection.",
-    desc: "My final-year project. Gemini powers the chat and voice assistant. YOLOv8 and face-api.js detect emotion from the camera. Built with Flask and React Native.",
-    tags: ["Gemini", "YOLOv8", "React Native", "face-api.js", "Flask"],
-    // image: "assets/projects/addy.webp",  // add the file, then remove the // on these 3 lines
-    // imageSize: [1400, 875],
-    // imageAlt: "ADDY app",
-    links: { live: "https://addy-fyp-website.onrender.com/", code: "https://github.com/mahnouor1/fyp" },
+    title: "Multi-agent lead qualification for a salt exporter",
+    tag: "Client project · Mar 2026", tagType: "client",
+    image: "assets/projects/n8n-salt.webp", imageSize: [900, 330],
+    imageAlt: "n8n workflow: form trigger, Apify actor, dataset, filter, enrichment HTTP request, JavaScript and Google Sheets",
+    desc: "A Himalayan salt business needed bulk buyers, not random contacts. I planned and built an n8n pipeline: Apify scrapes importers and distributors, emails are enriched and validated, AI agents qualify each lead and write the outreach, and replies are read and handled automatically.",
+    proof: "Logs buyer interest, product preference and estimated order quantity to Sheets for import planning",
+    stack: ["n8n", "AI agents", "Apify", "Gmail", "Google Sheets"],
   },
   {
-    title: "AQI forecasting pipeline",
-    meta: "10Pearls · 2025",
-    result: "3-day air quality forecast for Karachi at 89% accuracy.",
-    desc: "An end-to-end pipeline that forecasts Karachi's air quality three days ahead. A Random Forest model reaches 89% accuracy, served in Streamlit, packaged with Docker and automated with GitHub Actions.",
-    tags: ["Random Forest", "Streamlit", "Docker", "GitHub Actions"],
-    figures: [["89%", "accuracy"], ["3-day", "forecast"]],
-    // image: "assets/projects/aqi.webp",  // add the file, then remove the // on these 3 lines
-    // imageSize: [1400, 875],
-    // imageAlt: "AQI forecast dashboard",
-    links: { code: "https://github.com/mahnouor1/aqi-predictor" },
-  },
-];
-
-/* EXPERIENCE: one entry per role, newest first. "link" is optional. */
-const EXPERIENCE = [
-  {
-    dates: "Sep 2026 – Present",
-    role: "AI Voice Agent & Automation Developer",
-    company: "Skimmy.ai",
-    where: "Australia, remote",
-    summary: "AI voice agents and outbound automation.",
+    title: "Support chatbot for a fintech startup",
+    tag: "Client · New Zealand", tagType: "client",
+    image: "assets/projects/payze.webp", imageSize: [600, 952],
+    imageAlt: "MayZe, the PayZe chatbot, explaining how to reload a PayZe card",
+    desc: "Payze.nz was answering the same customer questions by hand. I built the bot in Botpress with a custom CSS frontend to match their brand, and connected it to their backend so it answers with real-time data instead of canned replies.",
+    stack: ["Botpress", "Custom CSS", "API integration", "Webhooks"],
   },
   {
-    dates: "Aug 2024 – Sep 2026",
-    role: "AI Automation Engineer",
-    company: "Hawkr",
-    where: "Australia, remote, part-time",
-    summary: "AI agents and automations for clients in Australia and the US.",
+    title: "A Telegram agent that does what you ask",
+    tag: "Client project, Upwork", tagType: "client",
+    video: "https://www.youtube.com/watch?v=QwAT6AcMCL4",
+    desc: "Send it a voice note or a text and it acts on it. It turns speech into text, works out what you want, then sends HTML emails, books events in Google Calendar or updates Google Sheets. It handles multi-step requests and remembers the conversation.",
+    stack: ["n8n", "Telegram", "LLM", "Gmail", "Google Calendar", "Sheets"],
+    links: [["Watch on YouTube ↗", "https://www.youtube.com/watch?v=QwAT6AcMCL4"]],
   },
   {
-    dates: "Jun 2025 – Aug 2025",
-    role: "Data Science Intern",
-    company: "10Pearls",
-    where: "Remote",
-    summary: "Built a 3-day AQI forecasting pipeline for Karachi at 89% accuracy.",
+    title: "WhatsApp support for my own store",
+    tag: "Live · own brand", tagType: "live",
+    image: "assets/projects/whatsapp.webp", imageSize: [540, 922],
+    imageAlt: "WhatsApp chat where the Purple Store assistant takes and confirms an order",
+    desc: "I run PurpleStore, a modest fashion brand, and customer messages were taking over my day. So I built an assistant that replies on WhatsApp in real time. It answers product questions, captures leads, takes orders and confirms them.",
+    stack: ["n8n", "WhatsApp Cloud API", "Gemini", "Supabase", "Google Sheets"],
   },
   {
-    dates: "Mar 2023 – Present",
-    role: "Founder",
-    company: "Purple Store",
-    link: "https://purplestore.com.pk",
-    where: "purplestore.com.pk",
-    summary: "2,788 parcels shipped, 2,344 customers. My testbed for automation.",
+    title: "Automated order-confirmation calls",
+    tag: "Live · own brand", tagType: "live",
+    image: "assets/projects/calls.webp", imageSize: [800, 841],
+    imageAlt: "Purple Store Call and Dispatch System: CSV upload, progress and confirmed call results",
+    desc: "Cash-on-delivery orders need a confirmation call before dispatch. I built a small web app for it: drop in the Odoo sales-order export, it cleans the data, validates numbers, places the calls with delays and error handling, and exports a status report.",
+    stack: ["Python", "Flask", "Calls API", "Render"],
+    links: [["View on GitHub ↗", "https://github.com/mahnouor1/CALL-AUTOMATION"]],
   },
 ];
 
 /* ==========================================================
    LAYOUT CODE (no need to edit below)
    ========================================================== */
-
-const LINK_LABELS = { caseStudy: "Case study", live: "Live", code: "Code", demo: "Demo video" };
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const pad = (n) => String(n).padStart(2, "0");
-const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function placeholder(p) {
-  return `<div class="ph"><span class="ph-name">${esc(p.title)}</span></div>`;
+/* ---------- Projects ---------- */
+function mediaHTML(p, eager) {
+  if (!p.image) {
+    const play = p.video ? `<a class="tp-play" href="${esc(p.video)}" target="_blank" rel="noopener">Watch the demo</a>` : "";
+    return `<div class="media type-panel"><span class="tp-title">${esc(p.title)}</span>${play}</div>`;
+  }
+  const [w, h] = p.imageSize || [800, 500];
+  return `<div class="media"><button type="button" class="zoom" data-src="${esc(p.image)}" data-alt="${esc(p.imageAlt)}" aria-label="Open full-size image: ${esc(p.imageAlt)}">
+    <img src="${esc(p.image)}" width="${w}" height="${h}" alt="${esc(p.imageAlt)}" ${eager ? "" : 'loading="lazy"'} decoding="async"></button>
+    <span class="zoom-hint">View full size</span></div>`;
 }
+const stackHTML = (list) => `<div class="stack">${list.map((t) => `<span>${esc(t)}</span>`).join("")}</div>`;
+const linksHTML = (p, cls) => p.links ? `<div class="more-links ${cls || ""}">${p.links.map(([t, u]) => `<a class="more" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div>` : "";
 
-function media(p) {
-  const crops = '<span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>';
-  if (!p.image) return `<div class="sheet">${placeholder(p)}${crops}</div>`;
-  const [w, h] = p.imageSize || [1400, 875];
-  return `<div class="sheet"><img src="${esc(p.image)}" width="${w}" height="${h}" alt="${esc(p.imageAlt || p.title)}" loading="lazy" decoding="async" data-ph="${esc(p.title)}">${crops}</div>`;
-}
-
-function links(p) {
-  if (!p.links) return "";
-  const items = Object.entries(p.links)
-    .filter(([, url]) => url)
-    .map(([key, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(p.title)}: ${LINK_LABELS[key] || key} (opens in a new tab)">${LINK_LABELS[key] || key} ↗</a>`)
-    .join("");
-  return items ? `<div class="links">${items}</div>` : "";
-}
-
-const tags = (list) => `<ul class="tags">${list.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
-
-// Missing image file? Swap in the typographic placeholder instead of a broken image.
-function guardImages(root) {
-  root.querySelectorAll("img[data-ph]").forEach((img) => {
-    const fail = () => {
-      const div = document.createElement("div");
-      div.className = "ph";
-      div.innerHTML = `<span class="ph-name">${esc(img.dataset.ph)}</span>`;
-      img.replaceWith(div);
-    };
-    if (img.complete && img.naturalWidth === 0 && img.getAttribute("loading") !== "lazy") fail();
-    else img.addEventListener("error", fail, { once: true });
-  });
-}
-
-function featureHTML(p, i) {
-  const figs = p.figures
-    ? `<dl class="figures">${p.figures.map(([n, l]) => `<div><dt>${esc(n)}</dt><dd>${esc(l)}</dd></div>`).join("")}</dl>`
-    : "";
-  return `
-    <div class="feature-top mono"><span>Fig. ${pad(i + 1)} / ${pad(PROJECTS.length)}</span><span>${esc(p.meta)}</span></div>
-    ${media(p)}
-    <h3 class="feature-title">${esc(p.title)}</h3>
-    <p class="feature-desc">${esc(p.desc)}</p>
-    ${figs}
-    ${tags(p.tags)}
-    ${links(p)}`;
+function featureHTML(p) {
+  return `${mediaHTML(p, true)}
+    <div class="f-body">
+      <div><span class="chip ${esc(p.tagType)}">${esc(p.tag)}</span></div>
+      <h3>${esc(p.title)}</h3>
+      <p>${esc(p.desc)}</p>
+      ${p.proof ? `<div class="proof">${esc(p.proof)}</div>` : ""}
+      ${stackHTML(p.stack)}
+      ${linksHTML(p)}
+    </div>`;
 }
 
 function renderProjects() {
-  const list = document.getElementById("project-cards");
+  const list = document.getElementById("cards");
   const feature = document.getElementById("feature");
   if (!list || !feature) return;
 
   list.innerHTML = PROJECTS.map((p, i) => `
-    <li class="card" data-i="${i}">
-      <div class="card-media">${media(p)}</div>
-      <div class="card-head">
+    <li class="card-p" data-i="${i}">
+      <div class="card-media">${mediaHTML(p)}</div>
+      <div class="card-main">
+        <span class="chip ${esc(p.tagType)}">${esc(p.tag)}</span>
         <h3><button type="button" class="card-title" aria-controls="feature" aria-pressed="false">${esc(p.title)}</button></h3>
-        <span class="card-meta mono">${esc(p.meta)}</span>
+        ${p.proof ? `<p class="card-proof">${esc(p.proof)}</p>` : ""}
+        <p class="card-desc">${esc(p.desc)}</p>
+        ${stackHTML(p.stack)}
+        ${linksHTML(p, "card-links")}
       </div>
-      <p class="card-result">${esc(p.result)}</p>
-      <p class="card-desc">${esc(p.desc)}</p>
-      <hr>
-      <div class="card-foot">${tags(p.tags.slice(0, 3))}${links(p)}</div>
     </li>`).join("");
-  guardImages(list);
 
   const inner = document.createElement("div");
   inner.className = "feature-inner";
   feature.appendChild(inner);
 
-  let current = -1;
-  let timer;
-  function show(i) {
+  let current = -1, timer;
+  const desktop = matchMedia("(min-width: 901px)");
+
+  function show(i, fromClick) {
     if (i === current) return;
     current = i;
-    list.querySelectorAll(".card").forEach((c, j) => {
+    list.querySelectorAll(".card-p").forEach((c, j) => {
       c.classList.toggle("is-active", j === i);
       c.querySelector(".card-title").setAttribute("aria-pressed", String(j === i));
     });
-    const swap = () => { inner.innerHTML = featureHTML(PROJECTS[i], i); guardImages(inner); inner.classList.remove("is-out"); };
+    const swap = () => { inner.innerHTML = featureHTML(PROJECTS[i]); inner.classList.remove("out"); };
     clearTimeout(timer);
-    if (reduceMotion || !inner.innerHTML) return swap();
-    inner.classList.add("is-out");      // 100ms out + 100ms in = 200ms crossfade
-    timer = setTimeout(swap, 100);
+    if (reduceMotion || !inner.innerHTML) swap();
+    else { inner.classList.add("out"); timer = setTimeout(swap, 120); }
+    // if the panel is scrolled out of view, bring it back so the visitor sees the change
+    if (fromClick && feature.getBoundingClientRect().top < 0) {
+      feature.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    }
   }
   show(0);
 
-  const canHover = window.matchMedia("(hover: hover) and (min-width: 901px)");
-  list.querySelectorAll(".card").forEach((card) => {
-    const i = Number(card.dataset.i);
-    card.addEventListener("mouseenter", () => { if (canHover.matches) show(i); });
-    card.addEventListener("click", (e) => { if (!e.target.closest("a")) show(i); });
+  list.addEventListener("click", (e) => {
+    if (!desktop.matches || e.target.closest("a, .zoom")) return;
+    const card = e.target.closest(".card-p");
+    if (card) show(Number(card.dataset.i), true);
   });
 }
 
-function renderExperience() {
-  const list = document.getElementById("experience-list");
-  if (!list) return;
-  list.innerHTML = EXPERIENCE.map((r) => {
-    const where = r.link
-      ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.where)}</a>`
-      : esc(r.where);
-    return `
-    <li class="role">
-      <span class="role-dates mono">${esc(r.dates)}</span>
-      <div>
-        <h3>${esc(r.role)}</h3>
-        <p class="role-co">${esc(r.company)} <span>· ${where}</span></p>
-        <p>${esc(r.summary)}</p>
-      </div>
-    </li>`;
-  }).join("");
+/* ---------- Lightbox ---------- */
+function lightbox() {
+  const dlg = document.getElementById("lightbox");
+  const img = document.getElementById("lightbox-img");
+  if (!dlg || typeof dlg.showModal !== "function") return;
+  document.addEventListener("click", (e) => {
+    const z = e.target.closest(".zoom");
+    if (!z) return;
+    img.src = z.dataset.src; img.alt = z.dataset.alt || "";
+    dlg.showModal();
+  });
+  dlg.addEventListener("click", () => dlg.close()); // Esc closes natively
 }
 
-// Fade sections up once when they first enter the viewport. Never blocks scrolling.
-function revealOnScroll() {
-  const els = document.querySelectorAll(".reveal");
-  if (reduceMotion || !("IntersectionObserver" in window)) {
-    els.forEach((el) => el.classList.add("in"));
-    return;
-  }
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+/* ---------- Wordmark construction ---------- */
+function wordmark() {
+  const wm = document.getElementById("wm");
+  const row = document.getElementById("wm-row");
+  const word = document.getElementById("wm-word");
+  const layer = document.getElementById("wm-layer");
+  const readout = document.getElementById("wm-read");
+  const under = document.getElementById("wm-under");
+  if (!wm || !row || !word || !layer) return;
+  const letters = [...word.querySelectorAll(".ltr")];
+  const nameBox = word.closest(".name");
+  const GUIDES = [
+    ["asc", "Ascender", "Asc"], ["cap", "Cap height", "Cap"], ["x", "x-height", "x"],
+    ["base", "Baseline", "Base"], ["desc", "Descender", "Desc"],
+  ];
+
+  // build overlay elements once
+  layer.innerHTML =
+    GUIDES.map(([k, full, short], i) => `<span class="wm-line" data-k="${k}" style="--i:${i}"><span class="wm-label"><span class="full">${full}</span><span class="short">${short}</span> <b></b></span></span>`).join("") +
+    '<span class="wm-cross" data-c="l"></span><span class="wm-cross" data-c="r"></span>' +
+    '<span class="wm-corner"></span><span class="wm-corner"></span><span class="wm-corner"></span><span class="wm-corner"></span>' +
+    '<span class="wm-dim"><span></span></span>';
+  // the highlight sits under the letters (above the yellow box) so the letters stay black
+  under.innerHTML = '<span class="wm-hi"></span>';
+  const hi = under.querySelector(".wm-hi");
+  const dim = layer.querySelector(".wm-dim");
+  const dimLabel = dim.querySelector("span");
+
+  let m = null, active = 0;
+
+  function measure() {
+    const r = row.getBoundingClientRect();
+    const fs = parseFloat(getComputedStyle(word).fontSize);
+    const base = word.querySelector(".wm-base").getBoundingClientRect().bottom - r.top;
+    const capPx = row.querySelector(".probe-cap").getBoundingClientRect().height || fs * 0.7;
+    const exPx = row.querySelector(".probe-ex").getBoundingClientRect().height || fs * 0.52;
+    const lr = letters[0].getBoundingClientRect();
+    const y = { asc: lr.top - r.top, cap: base - capPx, x: base - exPx, base, desc: lr.bottom - r.top };
+    const units = (py) => Math.round(((base - py) / fs) * 1000);
+
+    layer.querySelectorAll(".wm-line").forEach((line) => {
+      const k = line.dataset.k;
+      line.style.top = `${y[k]}px`;
+      line.querySelector("b").textContent = String(units(y[k])).replace("-", "−");
     });
-  }, { rootMargin: "0px 0px -10% 0px" });
+    layer.querySelector('[data-c="l"]').style.cssText = `left:0;top:${base}px`;
+    layer.querySelector('[data-c="r"]').style.cssText = `left:${r.width}px;top:${base}px`;
+    const nb = nameBox.getBoundingClientRect();
+    const pts = [[nb.left, nb.top], [nb.right, nb.top], [nb.left, nb.bottom], [nb.right, nb.bottom]];
+    layer.querySelectorAll(".wm-corner").forEach((c, i) => { c.style.left = `${pts[i][0] - r.left}px`; c.style.top = `${pts[i][1] - r.top}px`; });
+
+    m = {
+      fs, y,
+      boxes: letters.map((l) => { const b = l.getBoundingClientRect(); return { x: b.left - r.left, w: b.width }; }),
+    };
+    // the highlight lives inside the name box (under the letters), so offset it to the box's padding edge
+    const bw = parseFloat(getComputedStyle(nameBox).borderTopWidth) || 0;
+    m.ox = nb.left + bw - r.left; m.oy = nb.top + bw - r.top;
+    hi.style.top = `${y.asc - m.oy}px`;
+    hi.style.height = `${y.desc - y.asc}px`;
+    dim.style.top = `${y.desc + 5}px`;
+    place(active);
+  }
+
+  function place(i) {
+    if (!m) return;
+    active = i;
+    const b = m.boxes[i];
+    const adv = Math.round((b.w / m.fs) * 1000);
+    hi.style.transform = `translateX(${b.x - m.ox}px)`;
+    hi.style.width = `${b.w}px`;
+    dim.style.transform = `translateX(${b.x}px)`;
+    dim.style.width = `${b.w}px`;
+    dimLabel.textContent = adv;
+    readout.textContent = `${letters[i].textContent}, advance ${adv} of 1000`;
+  }
+
+  const start = () => {
+    if (wm.classList.contains("go")) return;
+    measure();
+    wm.classList.add("go");
+    const touch = matchMedia("(hover: none)").matches;
+    if (touch && !reduceMotion) {
+      // touch: sweep the highlight across the letters once, then rest on "M"
+      setTimeout(() => {
+        letters.forEach((_, i) => setTimeout(() => place(i), i * 140));
+        setTimeout(() => place(0), letters.length * 140 + 160);
+      }, 1150);
+    }
+  };
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
+  setTimeout(start, 900); // never wait longer than this for fonts
+
+  if (document.fonts) document.fonts.addEventListener?.("loadingdone", () => measure());
+  if ("ResizeObserver" in window) new ResizeObserver(() => measure()).observe(row);
+
+  word.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const i = letters.indexOf(e.target.closest(".ltr"));
+    if (i > -1 && i !== active) place(i);
+  });
+}
+
+/* ---------- Sticker photo fallback ---------- */
+function portraitFallback() {
+  const fig = document.getElementById("portrait");
+  const img = document.getElementById("portrait-img");
+  if (!fig || !img) return;
+  const fail = () => {
+    if (fig.classList.contains("no-cutout")) return;
+    fig.classList.add("no-cutout");
+    const pic = img.closest("picture");
+    const plain = document.createElement("img");
+    plain.src = "assets/mahnoor.jpg"; plain.alt = "Mahnoor Umar"; plain.width = 579; plain.height = 724;
+    pic.replaceWith(plain);
+  };
+  if (img.complete && img.naturalWidth === 0) fail();
+  img.addEventListener("error", fail, { once: true });
+}
+
+/* ---------- Fade sections up once ---------- */
+function reveal() {
+  const els = document.querySelectorAll(".reveal");
+  if (reduceMotion || !("IntersectionObserver" in window)) { els.forEach((el) => el.classList.add("in")); return; }
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -8% 0px" });
   els.forEach((el) => io.observe(el));
 }
 
+portraitFallback();
+wordmark();
 renderProjects();
-renderExperience();
-revealOnScroll();
+lightbox();
+reveal();
