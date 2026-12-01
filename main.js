@@ -517,6 +517,36 @@ function portraitFallback() {
   img.addEventListener("error", fail, { once: true });
 }
 
+/* ---------- Auto-scrolling sliders (teams / feedback) ---------- */
+function sliders() {
+  document.querySelectorAll("[data-slider]").forEach((slider) => {
+    const track = slider.querySelector("[data-track]");
+    const group = slider.querySelector("[data-group]");
+    const viewport = slider.querySelector("[data-viewport]");
+    if (!track || !group || !viewport) return;
+    const speed = parseFloat(slider.dataset.speed) || 30;
+
+    const setDuration = () => {
+      const width = group.getBoundingClientRect().width;
+      if (width > 0) track.style.setProperty("--slider-duration", `${width / speed}s`);
+    };
+    setDuration();
+    group.querySelectorAll("img").forEach((img) => {
+      if (!img.complete) img.addEventListener("load", setDuration, { once: true });
+    });
+
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(setDuration).observe(group);
+    } else {
+      window.addEventListener("resize", setDuration);
+    }
+
+    viewport.addEventListener("touchstart", () => slider.classList.add("touching"), { passive: true });
+    viewport.addEventListener("touchend", () => slider.classList.remove("touching"), { passive: true });
+    viewport.addEventListener("touchcancel", () => slider.classList.remove("touching"), { passive: true });
+  });
+}
+
 /* ---------- Fade sections up once ---------- */
 function reveal() {
   const els = document.querySelectorAll(".reveal");
@@ -532,4 +562,5 @@ portraitFallback();
 nameBlock();
 renderProjects();
 lightbox();
+sliders();
 reveal();

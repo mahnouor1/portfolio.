@@ -332,13 +332,30 @@ h2 { font-size: 40px; letter-spacing: -1px; line-height: 1.1; }
 .quote .who b { font-size: 17px; }
 
 .built-for { margin-top: 28px; }
+.feedback-block { margin-top: 36px; }
 .bf-label { display: block; color: var(--muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: .5px; }
-.bf-grid { display: grid; grid-template-columns: repeat(5, 1fr); border: 2px solid var(--ink); background: var(--card); box-shadow: 6px 6px 0 var(--ink); }
-.bf { padding: 16px 16px 18px; border-left: 2px solid var(--ink); }
-.bf:first-child { border-left: 0; }
+.feedback-caption { margin: -8px 0 14px; font-size: 14px; color: var(--muted); }
+
+/* ---------- Auto-scrolling sliders (teams / feedback) ---------- */
+.slider { position: relative; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.slider-viewport { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -ms-overflow-style: none; padding: 4px 4px 10px; margin: -4px -4px -10px; }
+.slider-viewport::-webkit-scrollbar { display: none; }
+.slider-track { display: flex; width: max-content; animation: slider-slide var(--slider-duration, 30s) linear infinite; }
+.slider.reverse .slider-track { animation-direction: reverse; }
+.slider-group { display: flex; gap: 20px; flex-shrink: 0; }
+.slider:hover .slider-track, .slider:focus-within .slider-track, .slider.touching .slider-track { animation-play-state: paused; }
+
+@keyframes slider-slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+.bf { width: 300px; flex: 0 0 300px; background: var(--card); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 16px 16px 18px; }
 .bf b { display: block; font-size: 16px; letter-spacing: -.2px; }
 .bf span { display: block; font: 600 11px var(--mono); color: var(--blue); margin-top: 4px; }
 .bf p { margin-top: 8px; font-size: 14px; color: #333; line-height: 1.4; }
+
+.fb-card { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; flex: 0 0 auto; background: var(--card); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 12px; cursor: zoom-in; }
+.fb-card:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.fb-tag { color: var(--blue); text-transform: uppercase; letter-spacing: .5px; }
+.fb-card img { height: 220px; width: auto; max-width: 70vw; object-fit: contain; border-radius: 4px; }
 
 .badges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .badge { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 20px 14px 16px; background: var(--card); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); text-decoration: none; color: var(--ink); transition: transform .12s, box-shadow .12s; }
@@ -384,17 +401,10 @@ a.badge:hover { transform: translate(-2px, -2px) rotate(-1deg); box-shadow: 7px 
 @media (max-width: 1100px) {
   .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
   .pc, .pc-lg { grid-column: span 1; }
-  .bf-grid { grid-template-columns: repeat(3, 1fr); }
-  .bf:nth-child(4) { border-left: 0; }
-  .bf:nth-child(n+4) { border-top: 2px solid var(--ink); }
 }
 
 @media (max-width: 900px) {
   .two { grid-template-columns: 1fr; }
-  .bf-grid { grid-template-columns: 1fr 1fr; }
-  .bf, .bf:nth-child(4) { border-left: 0; border-top: 2px solid var(--ink); }
-  .bf:nth-child(-n+2) { border-top: 0; }
-  .bf:nth-child(even) { border-left: 2px solid var(--ink); }
   .badges { grid-template-columns: 1fr 1fr; gap: 16px; }
 }
 
@@ -429,6 +439,9 @@ a.badge:hover { transform: translate(-2px, -2px) rotate(-1deg); box-shadow: 7px 
   .row { grid-template-columns: 1fr; gap: 2px; }
   .contact { padding-top: 48px; }
   .badge img { height: 88px; }
+
+  .bf { width: 260px; flex: 0 0 260px; }
+  .fb-card img { height: 180px; max-width: 72vw; }
 }
 
 /* ---------- Reduced motion: final state, no movement ---------- */
@@ -443,4 +456,10 @@ a.badge:hover { transform: translate(-2px, -2px) rotate(-1deg); box-shadow: 7px 
   .pc-shot.tall:hover img { object-position: 50% 0; }
   .pc-shot.fit:hover img, .pc-shot.wide:hover img { transform: none; }
   .pc-shot.tall:hover + .pc-hint { opacity: 1; }
+
+  .slider { mask-image: none; -webkit-mask-image: none; }
+  .slider-viewport { scroll-snap-type: x mandatory; }
+  .slider-track { width: auto; }
+  .slider-group[aria-hidden="true"] { display: none; }
+  .bf, .fb-card { scroll-snap-align: start; }
 }
