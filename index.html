@@ -27,6 +27,7 @@
 <script src="main.js" defer></script>
 </head>
 <body>
+<canvas class="contour" id="contour" aria-hidden="true"></canvas>
 <a class="skip" href="#work">Skip to content</a>
 
 <nav class="nav" aria-label="Main">
@@ -102,10 +103,7 @@
         <h2>Selected work</h2>
         <p>Company and client repos are private. I can walk you through any of these on a call.</p>
       </div>
-      <div class="work reveal">
-        <div class="feature" id="feature" aria-live="polite"></div>
-        <ol class="cards" id="cards"></ol>
-      </div>
+      <ol class="pgrid" id="pgrid"></ol>
     </div>
   </section>
 
@@ -225,8 +223,9 @@
 </svg>
 
 <dialog class="lightbox" id="lightbox" aria-label="Full-size image">
+  <button type="button" class="lb-close" id="lightbox-close" aria-label="Close">×</button>
   <img id="lightbox-img" alt="">
-  <span class="lb-hint mono">Esc or click to close</span>
+  <span class="lb-hint mono">Esc, click outside or × to close</span>
 </dialog>
 </body>
 </html>

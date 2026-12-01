@@ -3,7 +3,7 @@
    ========================================================== */
 
 /*
-  PROJECTS: shown in "Selected work", in this order. The first one is selected on load.
+  PROJECTS: shown in "Selected work", in this order. The first two get the large cards.
 
   HOW TO ADD A PROJECT
   1. Put a screenshot in assets/projects/ (WebP, about 800-1400px wide).
@@ -12,13 +12,12 @@
      tag       label on the coloured chip, e.g. "Live · Skimmy AI"
      tagType   chip colour: "live" (green), "client" (black), "testing" (grey), "progress" (orange)
      image     path to the screenshot; leave it out to get a typographic panel instead
-     imageSize [width, height] of the image in pixels
+     imageSize [width, height] of the image in pixels (decides scroll-on-hover vs zoom)
      imageAlt  what the screenshot shows
-     desc      the full description
-     proof     the one-line metric (optional)
+     desc      the full description (shown under "Details")
+     proof     the one-line metric under the title (optional; without it the first sentence of desc is used)
      stack     tech chips
      links     [["Link text ↗", "https://..."]] (optional)
-     video     YouTube link shown on the typographic panel (optional)
 
   {
     title: "My new project",
@@ -121,86 +120,81 @@ const PROJECTS = [
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-/* ---------- Projects ---------- */
-function mediaHTML(p, eager) {
-  if (!p.image) {
-    const play = p.video ? `<a class="tp-play" href="${esc(p.video)}" target="_blank" rel="noopener">Watch the demo</a>` : "";
-    return `<div class="media type-panel"><span class="tp-title">${esc(p.title)}</span>${play}</div>`;
-  }
-  const [w, h] = p.imageSize || [800, 500];
-  return `<div class="media"><button type="button" class="zoom" data-src="${esc(p.image)}" data-alt="${esc(p.imageAlt)}" aria-label="Open full-size image: ${esc(p.imageAlt)}">
-    <img src="${esc(p.image)}" width="${w}" height="${h}" alt="${esc(p.imageAlt)}" ${eager ? "" : 'loading="lazy"'} decoding="async"></button>
-    <span class="zoom-hint">View full size</span></div>`;
+/* ---------- Projects: image grid ---------- */
+// How the screenshot fits its 16:10 frame, from imageSize:
+//   "tall"  much taller than the frame: fills the width and scrolls down on hover
+//   "wide"  a very wide strip (e.g. a terminal line): shown whole on white, no crop
+//   "fit"   about the frame's shape: fills it and zooms slightly on hover
+function shotKind([w, h]) {
+  const r = h / w;
+  if (r > 0.7) return "tall";
+  if (r < 0.45) return "wide";
+  return "fit";
 }
-const stackHTML = (list) => `<div class="stack">${list.map((t) => `<span>${esc(t)}</span>`).join("")}</div>`;
-const linksHTML = (p, cls) => p.links ? `<div class="more-links ${cls || ""}">${p.links.map(([t, u]) => `<a class="more" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div>` : "";
 
-function featureHTML(p) {
-  return `${mediaHTML(p, true)}
-    <div class="f-body">
-      <div><span class="chip ${esc(p.tagType)}">${esc(p.tag)}</span></div>
+// the one grey line under the title: the metric if there is one, otherwise the first sentence of the description
+const summary = (p) => p.proof || (p.desc.match(/^.*?[.!?](\s|$)/) || [p.desc])[0].trim();
+
+function shotHTML(p, eager) {
+  if (!p.image) {
+    return `<div class="pc-shot pc-type"><span class="tp-title">${esc(p.title)}</span></div>`;
+  }
+  const size = p.imageSize || [800, 500];
+  const kind = shotKind(size);
+  return `<button type="button" class="pc-shot zoom ${kind}" data-src="${esc(p.image)}" data-alt="${esc(p.imageAlt)}" aria-label="Open full-size image: ${esc(p.imageAlt)}">
+      <img src="${esc(p.image)}" width="${size[0]}" height="${size[1]}" alt="${esc(p.imageAlt)}" ${eager ? "" : 'loading="lazy"'} decoding="async">
+    </button>${kind === "tall" ? '<span class="pc-hint" aria-hidden="true">Hover to scroll ↓</span>' : ""}`;
+}
+
+function cardHTML(p, i) {
+  const links = p.links ? `<div class="pc-links">${p.links.map(([t, u]) => `<a class="more" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div>` : "";
+  return `<li class="pc${i < 2 ? " pc-lg" : ""}">
+    <div class="pc-stage">
+      <div class="pc-frame">
+        <div class="pc-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="pc-view">${shotHTML(p, i < 2)}</div>
+      </div>
+    </div>
+    <div class="pc-body">
+      <div class="pc-tags"><span class="chip ${esc(p.tagType)}">${esc(p.tag)}</span></div>
       <h3>${esc(p.title)}</h3>
-      <p>${esc(p.desc)}</p>
-      ${p.proof ? `<div class="proof">${esc(p.proof)}</div>` : ""}
-      ${stackHTML(p.stack)}
-      ${linksHTML(p)}
-    </div>`;
+      <p class="pc-sum">${esc(summary(p))}</p>
+      <details class="pc-more"><summary>Details</summary><p>${esc(p.desc)}</p></details>
+      <div class="stack">${p.stack.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+      ${links}
+    </div>
+  </li>`;
 }
 
 function renderProjects() {
-  const list = document.getElementById("cards");
-  const feature = document.getElementById("feature");
-  if (!list || !feature) return;
+  const grid = document.getElementById("pgrid");
+  if (!grid) return;
+  grid.innerHTML = PROJECTS.map(cardHTML).join("");
 
-  list.innerHTML = PROJECTS.map((p, i) => `
-    <li class="card-p" data-i="${i}">
-      <div class="card-media">${mediaHTML(p)}</div>
-      <div class="card-main">
-        <span class="chip ${esc(p.tagType)}">${esc(p.tag)}</span>
-        <h3><button type="button" class="card-title" aria-controls="feature" aria-pressed="false">${esc(p.title)}</button></h3>
-        ${p.proof ? `<p class="card-proof">${esc(p.proof)}</p>` : ""}
-        <p class="card-desc">${esc(p.desc)}</p>
-        ${stackHTML(p.stack)}
-        ${linksHTML(p, "card-links")}
-      </div>
-    </li>`).join("");
-
-  const inner = document.createElement("div");
-  inner.className = "feature-inner";
-  feature.appendChild(inner);
-
-  let current = -1, timer;
-  const desktop = matchMedia("(min-width: 901px)");
-
-  function show(i, fromClick) {
-    if (i === current) return;
-    current = i;
-    list.querySelectorAll(".card-p").forEach((c, j) => {
-      c.classList.toggle("is-active", j === i);
-      c.querySelector(".card-title").setAttribute("aria-pressed", String(j === i));
-    });
-    const swap = () => { inner.innerHTML = featureHTML(PROJECTS[i]); inner.classList.remove("out"); };
-    clearTimeout(timer);
-    if (reduceMotion || !inner.innerHTML) swap();
-    else { inner.classList.add("out"); timer = setTimeout(swap, 120); }
-    // if the panel is scrolled out of view, bring it back so the visitor sees the change
-    if (fromClick && feature.getBoundingClientRect().top < 0) {
-      feature.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-    }
-  }
-  show(0);
-
-  list.addEventListener("click", (e) => {
-    if (!desktop.matches || e.target.closest("a, .zoom")) return;
-    const card = e.target.closest(".card-p");
-    if (card) show(Number(card.dataset.i), true);
-  });
+  // fade each card up once as it enters; cards arriving together are staggered 60 ms apart
+  const cards = [...grid.children];
+  if (reduceMotion || !("IntersectionObserver" in window)) { cards.forEach((c) => c.classList.add("in")); return; }
+  grid.classList.add("will-fade");
+  const io = new IntersectionObserver((entries) => {
+    let n = 0;
+    entries.filter((e) => e.isIntersecting)
+      .sort((a, b) => cards.indexOf(a.target) - cards.indexOf(b.target))
+      .forEach((e) => {
+        e.target.style.transitionDelay = `${n++ * 60}ms`;
+        e.target.classList.add("in");
+        io.unobserve(e.target);
+        // once faded in, drop the delay so hover reacts immediately
+        setTimeout(() => { e.target.style.transitionDelay = ""; }, 600 + n * 60);
+      });
+  }, { rootMargin: "0px 0px -6% 0px" });
+  cards.forEach((c) => io.observe(c));
 }
 
 /* ---------- Lightbox ---------- */
 function lightbox() {
   const dlg = document.getElementById("lightbox");
   const img = document.getElementById("lightbox-img");
+  const close = document.getElementById("lightbox-close");
   if (!dlg || typeof dlg.showModal !== "function") return;
   document.addEventListener("click", (e) => {
     const z = e.target.closest(".zoom");
@@ -208,7 +202,193 @@ function lightbox() {
     img.src = z.dataset.src; img.alt = z.dataset.alt || "";
     dlg.showModal();
   });
-  dlg.addEventListener("click", () => dlg.close()); // Esc closes natively
+  // Esc closes natively; a click on the backdrop lands on the dialog itself
+  dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target === img) dlg.close(); });
+  if (close) close.addEventListener("click", () => dlg.close());
+}
+
+/* ---------- Contour background: drifting map lines that bend around the cursor ---------- */
+function contour() {
+  const cv = document.getElementById("contour");
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext("2d");
+
+  // 3D simplex noise (Stefan Gustavson's reference version), seeded once
+  const perm = new Uint8Array(512);
+  {
+    const p = new Uint8Array(256).map((_, i) => i);
+    let seed = 1337;
+    for (let i = 255; i > 0; i--) { seed = (seed * 16807) % 2147483647; const j = seed % (i + 1); [p[i], p[j]] = [p[j], p[i]]; }
+    for (let i = 0; i < 512; i++) perm[i] = p[i & 255];
+  }
+  const G = [1,1,0,-1,1,0,1,-1,0,-1,-1,0,1,0,1,-1,0,1,1,0,-1,-1,0,-1,0,1,1,0,-1,1,0,1,-1,0,-1,-1];
+  const F3 = 1 / 3, G3 = 1 / 6;
+  function noise(x, y, z) {
+    const s = (x + y + z) * F3;
+    const i = Math.floor(x + s), j = Math.floor(y + s), k = Math.floor(z + s);
+    const t = (i + j + k) * G3;
+    const x0 = x - i + t, y0 = y - j + t, z0 = z - k + t;
+    let i1, j1, k1, i2, j2, k2;
+    if (x0 >= y0) {
+      if (y0 >= z0) { i1 = 1; j1 = 0; k1 = 0; i2 = 1; j2 = 1; k2 = 0; }
+      else if (x0 >= z0) { i1 = 1; j1 = 0; k1 = 0; i2 = 1; j2 = 0; k2 = 1; }
+      else { i1 = 0; j1 = 0; k1 = 1; i2 = 1; j2 = 0; k2 = 1; }
+    } else {
+      if (y0 < z0) { i1 = 0; j1 = 0; k1 = 1; i2 = 0; j2 = 1; k2 = 1; }
+      else if (x0 < z0) { i1 = 0; j1 = 1; k1 = 0; i2 = 0; j2 = 1; k2 = 1; }
+      else { i1 = 0; j1 = 1; k1 = 0; i2 = 1; j2 = 1; k2 = 0; }
+    }
+    const x1 = x0 - i1 + G3, y1 = y0 - j1 + G3, z1 = z0 - k1 + G3;
+    const x2 = x0 - i2 + 2 * G3, y2 = y0 - j2 + 2 * G3, z2 = z0 - k2 + 2 * G3;
+    const x3 = x0 - 1 + 3 * G3, y3 = y0 - 1 + 3 * G3, z3 = z0 - 1 + 3 * G3;
+    const ii = i & 255, jj = j & 255, kk = k & 255;
+    let n = 0, tt, g;
+    tt = 0.6 - x0 * x0 - y0 * y0 - z0 * z0;
+    if (tt > 0) { g = (perm[ii + perm[jj + perm[kk]]] % 12) * 3; tt *= tt; n += tt * tt * (G[g] * x0 + G[g + 1] * y0 + G[g + 2] * z0); }
+    tt = 0.6 - x1 * x1 - y1 * y1 - z1 * z1;
+    if (tt > 0) { g = (perm[ii + i1 + perm[jj + j1 + perm[kk + k1]]] % 12) * 3; tt *= tt; n += tt * tt * (G[g] * x1 + G[g + 1] * y1 + G[g + 2] * z1); }
+    tt = 0.6 - x2 * x2 - y2 * y2 - z2 * z2;
+    if (tt > 0) { g = (perm[ii + i2 + perm[jj + j2 + perm[kk + k2]]] % 12) * 3; tt *= tt; n += tt * tt * (G[g] * x2 + G[g + 1] * y2 + G[g + 2] * z2); }
+    tt = 0.6 - x3 * x3 - y3 * y3 - z3 * z3;
+    if (tt > 0) { g = (perm[ii + 1 + perm[jj + 1 + perm[kk + 1]]] % 12) * 3; tt *= tt; n += tt * tt * (G[g] * x3 + G[g + 1] * y3 + G[g + 2] * z3); }
+    return 32 * n; // about -1..1
+  }
+
+  const LEVELS = 12;
+  const SCALE = 1 / 380;        // noise units per CSS px: hills a few hundred px across
+  const CYCLE = 60000;          // ms for one full drift loop
+  const RADIUS = 220;           // cursor influence, CSS px
+  const BUMP = 0.55;            // how far the cursor pushes the field up
+  const LO = -0.75, STEP = 1.5 / (LEVELS - 1);
+  // stroke colours: index 0 is the normal line, 1..6 blend towards the darkened yellow near the cursor
+  const INK = [17, 17, 17, 0.10], GOLD = [201, 162, 39, 0.70];
+  const BANDS = 6;
+  const COLORS = [INK, ...Array.from({ length: BANDS }, (_, b) => {
+    const t = (b + 1) / BANDS;
+    return INK.map((v, k) => v + (GOLD[k] - v) * t);
+  })].map(([r, g, b, a]) => `rgba(${r | 0},${g | 0},${b | 0},${a.toFixed(3)})`);
+  // marching-squares edge pairs per case (edges: 0 top, 1 right, 2 bottom, 3 left)
+  const CASES = [[], [3, 2], [2, 1], [3, 1], [0, 1], [0, 1, 3, 2], [0, 2], [0, 3], [0, 3], [0, 2], [0, 3, 1, 2], [0, 1], [3, 1], [1, 2], [3, 2], []];
+
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+  let W = 0, H = 0, dpr = 1, cell = 14, cols = 0, rows = 0, field = new Float32Array(0);
+  const mouse = { x: -1e4, y: -1e4, tx: -1e4, ty: -1e4, on: 0, target: 0 };
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    grid();
+  }
+  function grid() {
+    cols = Math.ceil(W / cell) + 1; rows = Math.ceil(H / cell) + 1;
+    field = new Float32Array(cols * rows);
+  }
+
+  function draw(now) {
+    const a = (now % CYCLE) / CYCLE * Math.PI * 2;
+    const ox = Math.cos(a) * 0.9, oy = Math.sin(a) * 0.9, oz = Math.sin(a) * 0.5;
+    const R2 = RADIUS * RADIUS, mx = mouse.x, my = mouse.y, amp = BUMP * mouse.on;
+
+    for (let j = 0; j < rows; j++) {
+      const y = j * cell;
+      for (let i = 0; i < cols; i++) {
+        const x = i * cell;
+        let v = noise(x * SCALE + ox, y * SCALE + oy, oz);
+        if (amp > 0) {
+          const dx = x - mx, dy = y - my, d2 = dx * dx + dy * dy;
+          if (d2 < R2) { const f = 1 - d2 / R2; v += amp * f * f; }
+        }
+        field[j * cols + i] = v;
+      }
+    }
+
+    const paths = COLORS.map(() => new Path2D());
+    const near = amp > 0;
+    for (let j = 0; j < rows - 1; j++) {
+      for (let i = 0; i < cols - 1; i++) {
+        const k = j * cols + i;
+        const va = field[k], vb = field[k + 1], vc = field[k + cols + 1], vd = field[k + cols];
+        const lo = Math.min(va, vb, vc, vd), hi = Math.max(va, vb, vc, vd);
+        let l0 = Math.ceil((lo - LO) / STEP), l1 = Math.floor((hi - LO) / STEP);
+        if (l0 < 0) l0 = 0;
+        if (l1 > LEVELS - 1) l1 = LEVELS - 1;
+        if (l0 > l1) continue;
+        const x = i * cell, y = j * cell;
+        let path = paths[0];
+        if (near) {
+          const dx = x + cell / 2 - mx, dy = y + cell / 2 - my, d = Math.sqrt(dx * dx + dy * dy);
+          // full gold over the inner half of the radius, fading to the normal grey at the edge
+          if (d < RADIUS) path = paths[1 + Math.min(BANDS - 1, Math.floor(Math.min(1, (1 - d / RADIUS) * 2) * mouse.on * BANDS))];
+        }
+        for (let l = l0; l <= l1; l++) {
+          const L = LO + l * STEP;
+          const c = (va > L ? 8 : 0) | (vb > L ? 4 : 0) | (vc > L ? 2 : 0) | (vd > L ? 1 : 0);
+          const segs = CASES[c];
+          for (let s = 0; s < segs.length; s += 2) {
+            for (let e = 0; e < 2; e++) {
+              const edge = segs[s + e];
+              let px, py;
+              if (edge === 0) { px = x + cell * (L - va) / (vb - va); py = y; }
+              else if (edge === 1) { px = x + cell; py = y + cell * (L - vb) / (vc - vb); }
+              else if (edge === 2) { px = x + cell * (L - vd) / (vc - vd); py = y + cell; }
+              else { px = x; py = y + cell * (L - va) / (vd - va); }
+              if (e === 0) path.moveTo(px, py); else path.lineTo(px, py);
+            }
+          }
+        }
+      }
+    }
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineWidth = 1;
+    paths.forEach((p, n) => { ctx.strokeStyle = COLORS[n]; ctx.stroke(p); });
+  }
+
+  resize();
+  let rt = 0;
+  window.addEventListener("resize", () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => { resize(); if (reduceMotion) draw(0); }, 120);
+  });
+
+  // reduced motion: one static drawing, no drift, no cursor
+  if (reduceMotion) { draw(0); return; }
+
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || !finePointer.matches) return;
+    mouse.tx = e.clientX; mouse.ty = e.clientY;
+    if (mouse.target === 0) { mouse.x = mouse.tx; mouse.y = mouse.ty; } // appear where the cursor is, don't fly in
+    mouse.target = 1;
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => { mouse.target = 0; });
+  window.addEventListener("blur", () => { mouse.target = 0; });
+
+  // 30 fps cap; if a frame keeps taking too long, use coarser cells
+  const FRAME = 1000 / 30;
+  let last = 0, raf = 0, slow = 0, t0 = performance.now(), paused = 0;
+  function tick(now) {
+    raf = requestAnimationFrame(tick);
+    if (now - last < FRAME - 2) return;
+    last = now;
+    mouse.x += (mouse.tx - mouse.x) * 0.12;
+    mouse.y += (mouse.ty - mouse.y) * 0.12;
+    mouse.on += (mouse.target - mouse.on) * 0.12;
+    if (mouse.on < 0.01 && mouse.target === 0) mouse.on = 0;
+    const s = performance.now();
+    draw(now - t0);
+    const took = performance.now() - s;
+    slow = took > 14 ? slow + 1 : Math.max(0, slow - 1);
+    if (slow > 8 && cell < 28) { cell = Math.min(28, Math.round(cell * 1.3)); grid(); slow = 0; }
+  }
+  raf = requestAnimationFrame(tick);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { cancelAnimationFrame(raf); paused = performance.now(); }
+    else { t0 += performance.now() - paused; last = 0; raf = requestAnimationFrame(tick); } // resume where the drift left off
+  });
 }
 
 /* ---------- Name block: construction drawing + yellow sweep ---------- */
@@ -347,6 +527,7 @@ function reveal() {
   els.forEach((el) => io.observe(el));
 }
 
+contour();
 portraitFallback();
 nameBlock();
 renderProjects();

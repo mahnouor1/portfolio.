@@ -5,7 +5,7 @@ Plain HTML + CSS + a small vanilla JS file. No build step.
 ```
 index.html   hero, clients, badges, experience, stack, contact
 styles.css   all styles; colours and fonts are tokens at the top (:root)
-main.js      PROJECTS array at the top, layout code below (name block, lightbox)
+main.js      PROJECTS array at the top, layout code below (work grid, contour background, name block, lightbox)
 assets/      photo, project screenshots, CV
 ```
 
@@ -20,7 +20,10 @@ If the cutout is missing, the page falls back to `assets/mahnoor.jpg` in a plain
 **Add a project**
 1. Put a screenshot in `assets/projects/` (WebP, about 1400 px wide).
 2. In `main.js`, copy a block in `PROJECTS`, paste it where you want it, and edit the text. The comment above the array lists every field.
-3. Projects without an image show a typographic panel with the title.
+3. Set `imageSize` to the real pixel size: screenshots much taller than the 16:10 frame scroll on hover, very wide ones are shown whole, the rest zoom slightly.
+4. The first two projects get the large cards. Projects without an image show a typographic panel with the title.
+
+**Background lines**: tune `contour()` in `main.js` (`LEVELS`, `SCALE`, `RADIUS`, colours `INK`/`GOLD`).
 
 **Update your CV**: replace `assets/Mahnoor-Umar-CV.pdf`.
 
