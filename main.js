@@ -469,10 +469,13 @@ function nameBlock() {
     started = true;
     measure();
     hero.classList.add("go");
-    if (reduceMotion) { wm.classList.add("boxed", "done"); return; } // CSS shows the full yellow box, no loop
+    const tagHl = document.getElementById("tag-hl");
+    if (reduceMotion) { wm.classList.add("boxed", "done"); if (tagHl) tagHl.classList.add("on"); return; } // CSS shows the full yellow box, no loop
     // the box frame and its shadow appear as the name settles, then the letter highlight loops forever (CSS keyframes)
     setTimeout(() => wm.classList.add("boxed"), 600);
     setTimeout(() => wm.classList.add("done", "loop"), 700);
+    // marker under "AI systems" sweeps in once MAHNOOR's first fill pass ends (loop start 700 + last letter 720 + 200 ease)
+    if (tagHl) setTimeout(() => tagHl.classList.add("on"), 1650);
   }
   const fontReady = document.fonts && document.fonts.load
     ? document.fonts.load("italic 900 84px Archivo").then(() => document.fonts.ready)
