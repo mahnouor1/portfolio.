@@ -5,7 +5,7 @@ Plain HTML + CSS + a small vanilla JS file. No build step.
 ```
 index.html   hero, clients, badges, experience, stack, contact
 styles.css   all styles; colours and fonts are tokens at the top (:root)
-main.js      PROJECTS array at the top, layout code below (wordmark, lightbox)
+main.js      PROJECTS array at the top, layout code below (name block, lightbox)
 assets/      photo, project screenshots, CV
 ```
 

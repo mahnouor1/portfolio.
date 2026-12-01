@@ -18,7 +18,7 @@
   --dash: #CFCAB8;
   --panel: #F7F6F2;
   --disc: #DEDBD1;      /* cream, slightly darker (photo circle) */
-  --guide: rgba(17, 17, 17, .22);
+  --line-y: #C9A227;    /* yellow darkened ~25%: construction lines */
 
   --sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
   --mono: "JetBrains Mono", Menlo, Consolas, monospace;
@@ -70,17 +70,13 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(47, 158, 68, .2); }
 
 .hello { font-weight: 400; }
-.hello .script { display: block; font-family: var(--script); color: var(--olive); font-size: clamp(36px, min(3.6vw, 6vh), 50px); line-height: 1; margin-top: 2px; }
+.hello .script { display: block; font-family: var(--script); color: var(--olive); font-size: clamp(32px, min(3.2vw, 5.4vh), 44px); line-height: 1; margin-top: 4px; }
 .hello .big {
   display: block; font-family: var(--display); font-style: italic; font-weight: 900; text-transform: uppercase;
-  font-size: clamp(26px, min(2.7vw, 4.4vh), 38px); line-height: 1; letter-spacing: -.5px; word-spacing: .12em; margin-top: 2px;
+  font-size: clamp(24px, min(2.4vw, 4vh), 34px); line-height: 1; letter-spacing: -.5px; word-spacing: .12em; margin-top: 2px;
 }
 
-.pitch { margin-top: 16px; max-width: 560px; }
-.pitch p { font-size: 16.5px; line-height: 1.5; color: #2a2a2a; }
-.pitch .mono { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; }
-
-.reach { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.reach { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
 .reach a {
   display: inline-flex; align-items: center; height: 40px; padding: 0 16px;
   background: var(--card); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
@@ -92,64 +88,70 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .reach a:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
 .reach a:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 
-/* ---------- Wordmark construction ---------- */
-.wm { display: block; position: relative; --fs: clamp(44px, min(5.4vw, 10vh), 78px); }
-.wm-bar {
-  display: flex; justify-content: space-between; gap: 12px;
-  font-size: 10.5px; color: var(--muted); letter-spacing: .02em;
-  border-bottom: 1px solid var(--guide); padding-bottom: 4px;
-  white-space: nowrap;
-}
-.wm-read { color: var(--ink); font-variant-numeric: tabular-nums; }
-.wm-row {
+/* ---------- Name block: construction drawing + yellow sweep ---------- */
+.wm {
   display: block; position: relative;
+  font-size: clamp(48px, min(5.8vw, 10.5vh), 84px);
+  padding: .5em 0 .5em .4em; margin: 2px 0 4px;
+}
+.wm-grid {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle at 1px 1px, rgba(17, 17, 17, .15) 1px, transparent 1.1px);
+  background-size: 16px 16px;
+}
+.wm-row {
+  display: block; position: relative; z-index: 2;
   font-family: var(--display); font-style: italic; font-weight: 900; text-transform: uppercase;
-  font-size: var(--fs); line-height: .95; letter-spacing: -2px; white-space: nowrap;
-  padding: .3em 0 .36em;
+  line-height: .95; letter-spacing: -2px; white-space: nowrap;
 }
 .wm-row .im { font-size: .5em; vertical-align: .62em; letter-spacing: -1px; }
 .wm-row .name {
-  display: inline-block; position: relative; background: var(--yellow);
-  border: 3px solid var(--ink); box-shadow: 7px 7px 0 var(--ink);
+  display: inline-block; position: relative;
+  background-color: var(--yellow); border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--ink);
   padding: 0 .16em .02em .1em; margin-left: .08em;
+  transition: background-color .2s ease, border-color .2s ease, box-shadow .15s ease;
 }
 .wm-word { position: relative; z-index: 2; }
 .wm-base { display: inline-block; width: 0; height: 0; }
-.probe { position: absolute; left: 0; top: 0; width: 0; visibility: hidden; }
-.probe-cap { height: 1cap; }
-.probe-ex { height: 1ex; }
-
-.wm-under { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 1; font: 400 10px/1 var(--mono); letter-spacing: 0; text-transform: none; }
-.wm-layer { position: absolute; inset: 0; pointer-events: none; z-index: 3; font: 400 10px/1 var(--mono); letter-spacing: 0; text-transform: none; }
-.wm-line { position: absolute; left: 0; right: 0; height: 1px; background: var(--guide); transform-origin: left; }
-.wm-label { position: absolute; right: 12px; bottom: 3px; color: var(--muted); font-style: italic; white-space: nowrap; background: var(--bg); padding-left: 4px; }
-.wm-label .short { display: none; }
-.wm-cross { position: absolute; width: 11px; height: 11px; margin: -5px 0 0 -5px; }
-.wm-cross::before, .wm-cross::after { content: ""; position: absolute; background: var(--ink); }
-.wm-cross::before { left: 5px; top: 0; width: 1px; height: 11px; }
-.wm-cross::after { top: 5px; left: 0; height: 1px; width: 11px; }
-.wm-corner { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border: 1px solid var(--ink); background: var(--bg); }
-.wm-hi {
-  position: absolute; top: 0; left: 0; width: 0; height: 0;
-  background: rgba(255, 228, 92, .35); outline: 1px dashed rgba(17, 17, 17, .55);
-  transition: transform .15s ease, width .15s ease; opacity: 0;
+.wm-sweep {
+  position: absolute; z-index: 1; left: 0; top: 0; width: 0; height: 0; box-sizing: border-box;
+  background: rgba(255, 228, 92, .7); border: 1px solid var(--line-y); opacity: 0; pointer-events: none;
+  transition: left .1s ease, width .1s ease, top .2s ease, height .2s ease, opacity .15s ease;
 }
-.wm-dim { position: absolute; left: 0; top: 0; height: 9px; transition: transform .15s ease, width .15s ease; opacity: 0; }
-.wm-dim::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 1px; background: var(--ink); }
-.wm-dim::after { content: ""; position: absolute; inset: 0; border-left: 1px solid var(--ink); border-right: 1px solid var(--ink); }
-.wm-dim span { position: absolute; left: 50%; top: 11px; transform: translateX(-50%); font-size: 10px; color: var(--ink); background: var(--bg); padding: 0 3px; font-variant-numeric: tabular-nums; }
+.wm-hover {
+  position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; width: 0;
+  background: rgba(201, 162, 39, .3); opacity: 0; pointer-events: none;
+  transition: left .15s ease, width .15s ease, opacity .15s ease;
+}
 
-/* load sequence (starts when JS adds .go after fonts load; < 1.2 s) */
+.wm-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.wm-line { position: absolute; left: 0; right: 0; height: 0; border-top: 1px solid var(--line-y); transform-origin: left; }
+.wm-line.dash { border-top-style: dashed; }
+.wm-frame { position: absolute; border: 1px dashed var(--line-y); }
+.wm-corner { position: absolute; width: .52em; height: .52em; margin: -.26em 0 0 -.26em; border: 1px solid var(--line-y); }
+.wm-corner::before, .wm-corner::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 1px; margin: -.5px 0 0 -4.5px; background: var(--line-y); transform: rotate(45deg); }
+.wm-corner::after { transform: rotate(-45deg); }
+.wm-cross { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 1px solid var(--line-y); border-radius: 50%; }
+.wm-cross::before, .wm-cross::after { content: ""; position: absolute; background: var(--line-y); }
+.wm-cross::before { left: 6px; top: -4px; width: 1px; height: 20px; }
+.wm-cross::after { top: 6px; left: -4px; height: 1px; width: 20px; }
+
+/* load sequence: JS adds .go to .hero once fonts are ready, then .boxed and .done to .wm */
 @keyframes drawX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes land { from { opacity: 0; } to { opacity: 1; } }
-.js .wm:not(.go) .wm-row .im, .js .wm:not(.go) .wm-row .name { opacity: 0; }
-.wm.go .wm-line { animation: drawX .3s var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
-.wm.go .wm-row .im, .wm.go .wm-row .name { animation: rise .4s var(--ease) .3s both; }
-.wm.go .wm-label, .wm.go .wm-cross, .wm.go .wm-corner, .wm.go .wm-bar { animation: fade .25s ease .65s both; }
-.wm.go .wm-hi, .wm.go .wm-dim { animation: land .2s ease .95s forwards; }
-.wm.ready .wm-hi, .wm.ready .wm-dim { opacity: 1; animation: none; }
+@keyframes up12 { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.js .wm .name { background-color: transparent; border-color: transparent; box-shadow: 0 0 0 transparent; }
+.js .wm.boxed .name { background-color: var(--yellow); border-color: var(--ink); box-shadow: 0 0 0 var(--ink); }
+.js .wm.done .name { background-color: var(--yellow); border-color: var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+.js .hero:not(.go) .wm-grid, .js .hero:not(.go) .wm-layer, .js .hero:not(.go) .wm-row .im,
+.js .hero:not(.go) .wm-word, .js .hero:not(.go) .hero-up { opacity: 0; }
+.hero.go .wm-grid { animation: fade .3s ease both; }
+.hero.go .wm-line { animation: drawX .21s var(--ease) both; animation-delay: calc(150ms + var(--i) * 60ms); }
+.hero.go .wm-frame, .hero.go .wm-corner, .hero.go .wm-cross { animation: fade .2s ease .45s both; }
+.hero.go .wm-row .im, .hero.go .wm-word { animation: up12 .4s var(--ease) .3s both; }
+.hero.go .hello .script, .hero.go .hello .big { animation: up12 .4s var(--ease) .7s both; }
+.hero.go .reach { animation: up12 .4s var(--ease) .78s both; }
+.hero.go .stats { animation: up12 .4s var(--ease) .86s both; }
 
 /* ---------- Round sticker photo ---------- */
 .portrait { grid-area: photo; position: relative; justify-self: center; width: min(380px, 46vh, 100%); aspect-ratio: 1; margin-top: 8%; }
@@ -166,7 +168,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 }
 .tag { position: absolute; z-index: 3; border: 2px solid var(--ink); padding: 6px 10px; font: 600 12px var(--mono); white-space: nowrap; }
 .tag-role { top: 30%; left: -10%; background: var(--ink); color: var(--bg); box-shadow: 3px 3px 0 var(--yellow); }
-.tag-creator { bottom: 4%; right: -4%; background: var(--card); box-shadow: 3px 3px 0 var(--ink); }
 /* fallback: original photo cropped into the circle, no sticker outline */
 .portrait.no-cutout .person { height: 100%; border-radius: 50%; overflow: hidden; clip-path: none; }
 .portrait.no-cutout .person img { filter: none; width: 100%; height: 100%; object-fit: cover; }
@@ -365,14 +366,14 @@ a.badge:hover { transform: translate(-2px, -2px) rotate(-1deg); box-shadow: 7px 
   .links a:not(.btn-cv) { display: none; }
   .hero { padding: 20px 0 32px; }
   .hero-grid { grid-template-columns: 1fr; grid-template-areas: "photo" "text" "stats"; row-gap: 22px; }
-  .portrait { width: 220px; margin: 34px 0 0 6px; justify-self: start; }
+  .portrait { width: 260px; margin: 40px 0 0 8px; justify-self: start; }
   .tag { font-size: 11px; padding: 4px 8px; }
-  .wm { --fs: 44px; }
-  .wm-font { display: none; }
-  .wm-label { display: none; }
+  .wm { font-size: 44px; padding-left: .28em; }
+  .wm-corner { width: .4em; height: .4em; margin: -.2em 0 0 -.2em; }
+  .wm-corner::before, .wm-corner::after { width: 7px; margin-left: -3.5px; }
   .tag-role { top: 46%; left: -8%; }
-  .hello .script { font-size: 38px; }
-  .hello .big { font-size: 26px; }
+  .hello .script { font-size: 34px; }
+  .hello .big { font-size: 24px; }
   .reach { gap: 10px; }
   .reach a { flex: 1 1 calc(50% - 10px); justify-content: center; }
   .stats { grid-template-columns: 1fr 1fr; }
@@ -398,6 +399,8 @@ a.badge:hover { transform: translate(-2px, -2px) rotate(-1deg); box-shadow: 7px 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js .reveal { opacity: 1; transform: none; }
-  .js .wm:not(.go) .wm-row .im, .js .wm:not(.go) .wm-row .name { opacity: 1; }
-  .wm-hi, .wm-dim { opacity: 1; }
+  .js .hero:not(.go) .wm-grid, .js .hero:not(.go) .wm-layer, .js .hero:not(.go) .wm-row .im,
+  .js .hero:not(.go) .wm-word, .js .hero:not(.go) .hero-up { opacity: 1; }
+  .js .wm .name { background-color: var(--yellow); border-color: var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+  .wm-sweep, .wm-hover { display: none; }
 }

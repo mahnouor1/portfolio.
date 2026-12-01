@@ -211,107 +211,113 @@ function lightbox() {
   dlg.addEventListener("click", () => dlg.close()); // Esc closes natively
 }
 
-/* ---------- Wordmark construction ---------- */
-function wordmark() {
+/* ---------- Name block: construction drawing + yellow sweep ---------- */
+function nameBlock() {
+  const hero = document.getElementById("top");
   const wm = document.getElementById("wm");
   const row = document.getElementById("wm-row");
+  const name = document.getElementById("wm-name");
   const word = document.getElementById("wm-word");
   const layer = document.getElementById("wm-layer");
-  const readout = document.getElementById("wm-read");
-  const under = document.getElementById("wm-under");
-  if (!wm || !row || !word || !layer) return;
+  const sweep = document.getElementById("wm-sweep");
+  const hover = document.getElementById("wm-hover");
+  if (!hero || !wm || !row || !name || !word || !layer) return;
   const letters = [...word.querySelectorAll(".ltr")];
-  const nameBox = word.closest(".name");
-  const GUIDES = [
-    ["asc", "Ascender", "Asc"], ["cap", "Cap height", "Cap"], ["x", "x-height", "x"],
-    ["base", "Baseline", "Base"], ["desc", "Descender", "Desc"],
-  ];
+  const im = row.querySelector(".im");
+  const marker = name.querySelector(".wm-base");
+  const ctx = document.createElement("canvas").getContext("2d"); // used only to measure text, never drawn
 
-  // build overlay elements once
+  // five guide lines: top and bottom of the font box dashed, the other three solid
+  const KEYS = ["asc", "cap", "xh", "base", "desc"];
   layer.innerHTML =
-    GUIDES.map(([k, full, short], i) => `<span class="wm-line" data-k="${k}" style="--i:${i}"><span class="wm-label"><span class="full">${full}</span><span class="short">${short}</span> <b></b></span></span>`).join("") +
-    '<span class="wm-cross" data-c="l"></span><span class="wm-cross" data-c="r"></span>' +
+    KEYS.map((k, i) => `<span class="wm-line${k === "asc" || k === "desc" ? " dash" : ""}" data-k="${k}" style="--i:${i}"></span>`).join("") +
+    '<span class="wm-frame"></span>' +
     '<span class="wm-corner"></span><span class="wm-corner"></span><span class="wm-corner"></span><span class="wm-corner"></span>' +
-    '<span class="wm-dim"><span></span></span>';
-  // the highlight sits under the letters (above the yellow box) so the letters stay black
-  under.innerHTML = '<span class="wm-hi"></span>';
-  const hi = under.querySelector(".wm-hi");
-  const dim = layer.querySelector(".wm-dim");
-  const dimLabel = dim.querySelector("span");
+    '<span class="wm-cross"></span>';
+  const lines = [...layer.querySelectorAll(".wm-line")];
+  const frame = layer.querySelector(".wm-frame");
+  const corners = [...layer.querySelectorAll(".wm-corner")];
+  const cross = layer.querySelector(".wm-cross");
 
-  let m = null, active = 0;
+  let g = null; // last measurement
 
   function measure() {
-    const r = row.getBoundingClientRect();
-    const fs = parseFloat(getComputedStyle(word).fontSize);
-    const base = word.querySelector(".wm-base").getBoundingClientRect().bottom - r.top;
-    const capPx = row.querySelector(".probe-cap").getBoundingClientRect().height || fs * 0.7;
-    const exPx = row.querySelector(".probe-ex").getBoundingClientRect().height || fs * 0.52;
-    const lr = letters[0].getBoundingClientRect();
-    const y = { asc: lr.top - r.top, cap: base - capPx, x: base - exPx, base, desc: lr.bottom - r.top };
-    const units = (py) => Math.round(((base - py) / fs) * 1000);
-
-    layer.querySelectorAll(".wm-line").forEach((line) => {
-      const k = line.dataset.k;
-      line.style.top = `${y[k]}px`;
-      line.querySelector("b").textContent = String(units(y[k])).replace("-", "−");
-    });
-    layer.querySelector('[data-c="l"]').style.cssText = `left:0;top:${base}px`;
-    layer.querySelector('[data-c="r"]').style.cssText = `left:${r.width}px;top:${base}px`;
-    const nb = nameBox.getBoundingClientRect();
-    const pts = [[nb.left, nb.top], [nb.right, nb.top], [nb.left, nb.bottom], [nb.right, nb.bottom]];
-    layer.querySelectorAll(".wm-corner").forEach((c, i) => { c.style.left = `${pts[i][0] - r.left}px`; c.style.top = `${pts[i][1] - r.top}px`; });
-
-    m = {
-      fs, y,
-      boxes: letters.map((l) => { const b = l.getBoundingClientRect(); return { x: b.left - r.left, w: b.width }; }),
+    const r = wm.getBoundingClientRect();
+    const fs = parseFloat(getComputedStyle(row).fontSize);
+    const base = marker.getBoundingClientRect().bottom - r.top;
+    ctx.font = `italic 900 ${fs}px Archivo`;
+    const mM = ctx.measureText("M"), mx = ctx.measureText("x");
+    const fAsc = mM.fontBoundingBoxAscent || fs * 0.88;
+    const fDesc = mM.fontBoundingBoxDescent || fs * 0.21;
+    const y = {
+      asc: base - fAsc,
+      cap: base - (mM.actualBoundingBoxAscent || fs * 0.7),
+      xh: base - (mx.actualBoundingBoxAscent || fs * 0.53),
+      base,
+      desc: base + fDesc,
     };
-    // the highlight lives inside the name box (under the letters), so offset it to the box's padding edge
-    const bw = parseFloat(getComputedStyle(nameBox).borderTopWidth) || 0;
-    m.ox = nb.left + bw - r.left; m.oy = nb.top + bw - r.top;
-    hi.style.top = `${y.asc - m.oy}px`;
-    hi.style.height = `${y.desc - y.asc}px`;
-    dim.style.top = `${y.desc + 5}px`;
-    place(active);
+    lines.forEach((l) => { l.style.top = `${Math.round(y[l.dataset.k])}px`; });
+
+    const pad = fs * (fs < 60 ? 0.1 : 0.14);
+    const L = im.getBoundingClientRect().left - r.left - pad;
+    const R = name.getBoundingClientRect().right - r.left + pad;
+    const T = y.asc - pad, B = y.desc + pad;
+    Object.assign(frame.style, { left: `${L}px`, top: `${T}px`, width: `${R - L}px`, height: `${B - T}px` });
+    [[L, T], [R, T], [L, B], [R, B]].forEach(([x, yy], i) => { corners[i].style.left = `${x}px`; corners[i].style.top = `${yy}px`; });
+    cross.style.left = "0px"; cross.style.top = `${base}px`;
+
+    // letter columns, relative to the name box's padding edge (where sweep/hover are positioned)
+    const nb = name.getBoundingClientRect();
+    const bw = parseFloat(getComputedStyle(name).borderTopWidth) || 0;
+    const ox = nb.left + bw, oy = nb.top + bw;
+    g = {
+      top: y.asc + r.top - oy, height: y.desc - y.asc,
+      cols: letters.map((l) => { const b = l.getBoundingClientRect(); return { x: b.left - ox, w: b.width }; }),
+      box: { x: -bw, y: -bw, w: nb.width, h: nb.height },
+    };
   }
 
-  function place(i) {
-    if (!m) return;
-    active = i;
-    const b = m.boxes[i];
-    const adv = Math.round((b.w / m.fs) * 1000);
-    hi.style.transform = `translateX(${b.x - m.ox}px)`;
-    hi.style.width = `${b.w}px`;
-    dim.style.transform = `translateX(${b.x}px)`;
-    dim.style.width = `${b.w}px`;
-    dimLabel.textContent = adv;
-    readout.textContent = `${letters[i].textContent}, advance ${adv} of 1000`;
-  }
+  const setSweep = (x, y, w, h) => Object.assign(sweep.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+  const col = (i) => { const c = g.cols[i]; setSweep(c.x, g.top, c.w, g.height); };
 
-  const start = () => {
-    if (wm.classList.contains("go")) return;
+  let started = false;
+  function start() {
+    if (started) return;
+    started = true;
     measure();
-    wm.classList.add("go");
-    const touch = matchMedia("(hover: none)").matches;
-    if (touch && !reduceMotion) {
-      // touch: sweep the highlight across the letters once, then rest on "M"
-      setTimeout(() => {
-        letters.forEach((_, i) => setTimeout(() => place(i), i * 140));
-        setTimeout(() => place(0), letters.length * 140 + 160);
-      }, 1150);
-    }
-  };
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
-  setTimeout(start, 900); // never wait longer than this for fonts
+    hero.classList.add("go");
+    if (reduceMotion) { wm.classList.add("boxed", "done"); return; }
+    const at = (ms, fn) => setTimeout(fn, ms);
+    at(700, () => {
+      sweep.style.transition = "none"; col(0); void sweep.offsetWidth; sweep.style.transition = "";
+      sweep.style.opacity = "1";
+    });
+    letters.forEach((_, i) => { if (i) at(700 + i * 110, () => col(i)); });
+    at(1500, () => { const b = g.box; setSweep(b.x, b.y, b.w, b.h); });
+    at(1700, () => { wm.classList.add("boxed"); sweep.style.opacity = "0"; });
+    at(1760, () => wm.classList.add("done"));
+  }
+  const fontReady = document.fonts && document.fonts.load
+    ? document.fonts.load("italic 900 84px Archivo").then(() => document.fonts.ready)
+    : Promise.resolve();
+  fontReady.then(start, start);
+  setTimeout(start, 1200); // never wait longer than this for the font
 
-  if (document.fonts) document.fonts.addEventListener?.("loadingdone", () => measure());
-  if ("ResizeObserver" in window) new ResizeObserver(() => measure()).observe(row);
+  let raf = 0;
+  const remeasure = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(measure); };
+  if ("ResizeObserver" in window) new ResizeObserver(remeasure).observe(wm);
+  window.addEventListener("resize", remeasure);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", remeasure);
 
+  // mouse only: a slightly darker column over the letter under the pointer, once the box is in place
   word.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse" || !wm.classList.contains("done") || !g) return;
     const i = letters.indexOf(e.target.closest(".ltr"));
-    if (i > -1 && i !== active) place(i);
+    if (i < 0) return;
+    const c = g.cols[i];
+    Object.assign(hover.style, { left: `${c.x}px`, width: `${c.w}px`, opacity: "1" });
   });
+  word.addEventListener("pointerleave", () => { hover.style.opacity = "0"; });
 }
 
 /* ---------- Sticker photo fallback ---------- */
@@ -342,7 +348,7 @@ function reveal() {
 }
 
 portraitFallback();
-wordmark();
+nameBlock();
 renderProjects();
 lightbox();
 reveal();
