@@ -391,7 +391,7 @@ function contour() {
   });
 }
 
-/* ---------- Name block: construction drawing + yellow sweep ---------- */
+/* ---------- Name block: construction drawing + looping letter highlight ---------- */
 function nameBlock() {
   const hero = document.getElementById("top");
   const wm = document.getElementById("wm");
@@ -399,13 +399,15 @@ function nameBlock() {
   const name = document.getElementById("wm-name");
   const word = document.getElementById("wm-word");
   const layer = document.getElementById("wm-layer");
-  const sweep = document.getElementById("wm-sweep");
+  const fill = document.getElementById("wm-fill");
   const hover = document.getElementById("wm-hover");
   if (!hero || !wm || !row || !name || !word || !layer) return;
   const letters = [...word.querySelectorAll(".ltr")];
   const im = row.querySelector(".im");
   const marker = name.querySelector(".wm-base");
   const ctx = document.createElement("canvas").getContext("2d"); // used only to measure text, never drawn
+  fill.innerHTML = letters.map((_, i) => `<i style="--i:${i}"></i>`).join("");
+  const blocks = [...fill.children];
 
   // five guide lines: top and bottom of the font box dashed, the other three solid
   const KEYS = ["asc", "cap", "xh", "base", "desc"];
@@ -446,19 +448,20 @@ function nameBlock() {
     [[L, T], [R, T], [L, B], [R, B]].forEach(([x, yy], i) => { corners[i].style.left = `${x}px`; corners[i].style.top = `${yy}px`; });
     cross.style.left = "0px"; cross.style.top = `${base}px`;
 
-    // letter columns, relative to the name box's padding edge (where sweep/hover are positioned)
+    // letter columns, relative to the name box's padding edge (where the highlight blocks and hover column are positioned)
     const nb = name.getBoundingClientRect();
     const bw = parseFloat(getComputedStyle(name).borderTopWidth) || 0;
     const ox = nb.left + bw, oy = nb.top + bw;
-    g = {
-      top: y.asc + r.top - oy, height: y.desc - y.asc,
-      cols: letters.map((l) => { const b = l.getBoundingClientRect(); return { x: b.left - ox, w: b.width }; }),
-      box: { x: -bw, y: -bw, w: nb.width, h: nb.height },
-    };
-  }
+    g = { cols: letters.map((l) => { const b = l.getBoundingClientRect(); return { x: b.left - ox, w: b.width }; }) };
 
-  const setSweep = (x, y, w, h) => Object.assign(sweep.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
-  const col = (i) => { const c = g.cols[i]; setSweep(c.x, g.top, c.w, g.height); };
+    // highlight blocks: each runs from its letter's left edge to the next letter's, the first and last reach the box edges
+    const inner = nb.width - 2 * bw;
+    blocks.forEach((el, i) => {
+      const x0 = i === 0 ? 0 : g.cols[i].x;
+      const x1 = i === blocks.length - 1 ? inner : g.cols[i + 1].x;
+      Object.assign(el.style, { left: `${x0}px`, width: `${Math.max(0, x1 - x0 + (i < blocks.length - 1 ? 1 : 0))}px` }); // 1px overlap: no seams
+    });
+  }
 
   let started = false;
   function start() {
@@ -466,16 +469,10 @@ function nameBlock() {
     started = true;
     measure();
     hero.classList.add("go");
-    if (reduceMotion) { wm.classList.add("boxed", "done"); return; }
-    const at = (ms, fn) => setTimeout(fn, ms);
-    at(700, () => {
-      sweep.style.transition = "none"; col(0); void sweep.offsetWidth; sweep.style.transition = "";
-      sweep.style.opacity = "1";
-    });
-    letters.forEach((_, i) => { if (i) at(700 + i * 110, () => col(i)); });
-    at(1500, () => { const b = g.box; setSweep(b.x, b.y, b.w, b.h); });
-    at(1700, () => { wm.classList.add("boxed"); sweep.style.opacity = "0"; });
-    at(1760, () => wm.classList.add("done"));
+    if (reduceMotion) { wm.classList.add("boxed", "done"); return; } // CSS shows the full yellow box, no loop
+    // the box frame and its shadow appear as the name settles, then the letter highlight loops forever (CSS keyframes)
+    setTimeout(() => wm.classList.add("boxed"), 600);
+    setTimeout(() => wm.classList.add("done", "loop"), 700);
   }
   const fontReady = document.fonts && document.fonts.load
     ? document.fonts.load("italic 900 84px Archivo").then(() => document.fonts.ready)

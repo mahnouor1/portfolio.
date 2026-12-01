@@ -92,7 +92,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .reach a:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
 .reach a:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
 
-/* ---------- Name block: construction drawing + yellow sweep ---------- */
+/* ---------- Name block: construction drawing + looping letter highlight ---------- */
 .wm {
   display: block; position: relative;
   font-size: clamp(48px, min(5.8vw, 10.5vh), 84px);
@@ -117,10 +117,18 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 }
 .wm-word { position: relative; z-index: 2; }
 .wm-base { display: inline-block; width: 0; height: 0; }
-.wm-sweep {
-  position: absolute; z-index: 1; left: 0; top: 0; width: 0; height: 0; box-sizing: border-box;
-  background: rgba(255, 228, 92, .7); border: 1px solid var(--line-y); opacity: 0; pointer-events: none;
-  transition: left .1s ease, width .1s ease, top .2s ease, height .2s ease, opacity .15s ease;
+/* looping highlight: one yellow block per letter, laid edge to edge so all seven together fill the box.
+   Each block grows from its left edge, holds, then shrinks towards its right edge (transform only).
+   Cycle 3.64s: fill 7 × 120ms (+200ms ease), hold 1.5s, clear the same way, 300ms pause. Block i starts i × 120ms late. */
+.wm-fill { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.wm-fill i { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--yellow); transform-origin: 0 50%; transform: translateX(0) scaleX(0); will-change: transform; }
+.wm.loop .wm-fill i { animation: hl 3.64s cubic-bezier(.45, 0, .2, 1) infinite; animation-delay: calc(var(--i) * 120ms); }
+@keyframes hl {
+  0%     { transform: translateX(0) scaleX(0); }
+  5.5%   { transform: translateX(0) scaleX(1); }
+  66.5%  { transform: translateX(0) scaleX(1); }
+  72%    { transform: translateX(100%) scaleX(0); }
+  100%   { transform: translateX(100%) scaleX(0); }
 }
 .wm-hover {
   position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; width: 0;
@@ -140,13 +148,13 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .wm-cross::before { left: 6px; top: -4px; width: 1px; height: 20px; }
 .wm-cross::after { top: 6px; left: -4px; height: 1px; width: 20px; }
 
-/* load sequence: JS adds .go to .hero once fonts are ready, then .boxed and .done to .wm */
+/* load sequence: JS adds .go to .hero once fonts are ready, then .boxed, .done and .loop to .wm */
 @keyframes drawX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes up12 { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .js .wm .name { background-color: transparent; border-color: transparent; box-shadow: 0 0 0 transparent; }
-.js .wm.boxed .name { background-color: var(--yellow); border-color: var(--ink); box-shadow: 0 0 0 var(--ink); }
-.js .wm.done .name { background-color: var(--yellow); border-color: var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+.js .wm.boxed .name { background-color: var(--bg); border-color: var(--ink); box-shadow: 0 0 0 var(--ink); }
+.js .wm.done .name { background-color: var(--bg); border-color: var(--ink); box-shadow: 8px 8px 0 var(--ink); }
 .js .hero:not(.go) .wm-grid, .js .hero:not(.go) .wm-layer, .js .hero:not(.go) .wm-row .im,
 .js .hero:not(.go) .wm-word, .js .hero:not(.go) .hero-up { opacity: 0; }
 .hero.go .wm-grid { animation: fade .3s ease both; }
@@ -158,7 +166,13 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .hero.go .stats { animation: up12 .4s var(--ease) .86s both; }
 
 /* ---------- Round sticker photo ---------- */
-.portrait { grid-area: photo; position: relative; justify-self: center; width: min(380px, 46vh, 100%); aspect-ratio: 1; margin-top: 8%; }
+/* --d is the circle's diameter (25% smaller than before). The head sticks out 28% of --d above the circle and the
+   ring 14px below it, so margin-top = .28 × --d − 14px centres the whole sticker against the text column. */
+.portrait {
+  --d: min(285px, 34vh, 75%);
+  grid-area: photo; position: relative; justify-self: center; width: var(--d); aspect-ratio: 1;
+  margin-top: calc(var(--d) * .28 - 14px); container-type: inline-size;
+}
 .disc { position: absolute; inset: 0; border-radius: 50%; background: var(--disc); box-shadow: 0 18px 34px rgba(17, 17, 17, .14), 0 2px 0 rgba(17, 17, 17, .06); }
 .ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--ink); transform: translate(14px, 14px); }
 .person {
@@ -170,7 +184,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
   width: 100%;
   filter: drop-shadow(6px 0 0 var(--yellow)) drop-shadow(-6px 0 0 var(--yellow)) drop-shadow(0 6px 0 var(--yellow)) drop-shadow(0 -6px 0 var(--yellow));
 }
-.tag { position: absolute; z-index: 3; border: 2px solid var(--ink); padding: 6px 10px; font: 600 12px var(--mono); white-space: nowrap; }
+.tag { position: absolute; z-index: 3; border: 2px solid var(--ink); padding: .5em .83em; font: 600 max(10px, 3.16cqw) var(--mono); white-space: nowrap; } /* 12px at the old 380px photo, scales with it */
 .tag-role { top: 30%; left: -10%; background: var(--ink); color: var(--bg); box-shadow: 3px 3px 0 var(--yellow); }
 /* fallback: original photo cropped into the circle, no sticker outline */
 .portrait.no-cutout .person { height: 100%; border-radius: 50%; overflow: hidden; clip-path: none; }
@@ -417,8 +431,8 @@ a.badge:hover { transform: translate(-2px, -2px) rotate(-1deg); box-shadow: 7px 
   .js .reveal { opacity: 1; transform: none; }
   .js .hero:not(.go) .wm-grid, .js .hero:not(.go) .wm-layer, .js .hero:not(.go) .wm-row .im,
   .js .hero:not(.go) .wm-word, .js .hero:not(.go) .hero-up { opacity: 1; }
-  .js .wm .name { background-color: var(--yellow); border-color: var(--ink); box-shadow: 8px 8px 0 var(--ink); }
-  .wm-sweep, .wm-hover { display: none; }
+  .js .wm .name, .js .wm.boxed .name, .js .wm.done .name { background-color: var(--yellow); border-color: var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+  .wm-fill, .wm-hover { display: none; }
   .pc:hover, .pgrid .pc.in:hover { transform: none; box-shadow: 6px 6px 0 var(--ink); }
   .pc-shot.tall:hover img { object-position: 50% 0; }
   .pc-shot.fit:hover img, .pc-shot.wide:hover img { transform: none; }
