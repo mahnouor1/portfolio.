@@ -276,6 +276,18 @@ h2 { font-size: 40px; letter-spacing: -1px; line-height: 1.1; }
 .pc-more[open] summary::after { content: " −"; }
 .pc-more summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .pc-more p { margin-top: 8px; font-size: 14.5px; color: #2a2a2a; }
+
+/* project demo video (fills the browser frame like a screenshot) */
+.demo-video { margin: 0; width: 100%; height: 100%; position: relative; }
+.demo-video__player { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; background: #fff; cursor: pointer; }
+.demo-video__sound { position: absolute; right: 10px; bottom: 10px; min-height: 44px; padding: 0 14px; font: 600 12px var(--mono); color: var(--ink); background: var(--yellow); border: 2px solid var(--ink); border-radius: 999px; box-shadow: 3px 3px 0 var(--ink); cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.demo-video__sound:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.demo-video__sound:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.demo-video__sound:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.demo-transcript { margin-top: 10px; }
+.demo-transcript summary::after, .pc-more[open] .demo-transcript summary::after { content: " +"; }
+.pc-more[open] .demo-transcript[open] summary::after { content: " −"; }
+.pc-more .demo-transcript p { font: 400 12.5px/1.5 var(--mono); color: var(--muted); }
 .stack { display: flex; flex-wrap: wrap; gap: 6px; }
 .stack span { font: 600 11px var(--mono); border: 1.5px solid var(--ink); padding: 3px 7px; background: var(--bg); }
 .pc .stack span:nth-child(n+5) { display: none; }

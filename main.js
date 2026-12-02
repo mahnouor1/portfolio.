@@ -14,6 +14,8 @@
      image     path to the screenshot; leave it out to get a typographic panel instead
      imageSize [width, height] of the image in pixels (decides scroll-on-hover vs zoom)
      imageAlt  what the screenshot shows
+     demo      optional demo video shown in the frame instead of the image
+               { webm, mp4, poster, captions, size, label, transcript }; files live in public/videos/
      desc      the full description (shown under "Details")
      proof     the one-line metric under the title (optional; without it the first sentence of desc is used)
      stack     tech chips
@@ -38,8 +40,17 @@ const PROJECTS = [
     tag: "Live · Skimmy AI", tagType: "live",
     image: "assets/projects/crm.webp", imageSize: [800, 492],
     imageAlt: "Skimmy CRM dashboard: 142 total leads, 109 qualified, 111 verified emails",
+    demo: {
+      webm: "public/videos/skimmy-outbound-crm-demo.webm",
+      mp4: "public/videos/skimmy-outbound-crm-demo.mp4",
+      poster: "public/videos/skimmy-outbound-crm-demo-poster.webp",
+      captions: "public/videos/skimmy-outbound-crm-demo.en.vtt",
+      size: [1920, 970],
+      label: "Demo of the Skimmy AI outbound CRM built by Mahnoor Umar: dashboard, lead verification, Hermes lead discovery, campaigns, analytics and the Jev AI lead classifier",
+      transcript: "I built Skimmy AI's outbound system in one month. One dashboard: 857 leads, 188 qualified, 278 verified emails. Every lead is checked for ICP fit, website and mailbox, live over SMTP. Hermes, my lead discovery agent, turns a plain-English request into qualified leads. It runs daily on a schedule. Fifty runs, zero manual work. Qualified leads auto-enroll into campaigns, and n8n sends the emails. Analytics track replies, bounces and opt-outs in one place. Jev, my AI classifier, scores every lead hot, warm or cold.",
+    },
     desc: "As Lead GTM Engineer I built everything that feeds Skimmy's sales. Hermes finds leads, the CRM imports them, removes duplicates, checks each website and verifies the mailbox, JEV scores them, and n8n + Gemini sends the emails. Sending is capped per inbox so the domain stays healthy.",
-    proof: "142 leads in the CRM · 109 qualified · 111 verified emails",
+    proof: "857 leads in the CRM · 188 qualified · 278 verified emails",
     stack: ["n8n", "Gemini", "Custom CRM", "Mailbox verification", "SMTP", "Oracle Cloud VPS"],
     links: [["See the CRM roadmap ↗", "https://crm-roadmap-xi.vercel.app/"]],
   },
@@ -159,6 +170,17 @@ function shotKind([w, h]) {
 const summary = (p) => p.proof || (p.desc.match(/^.*?[.!?](\s|$)/) || [p.desc])[0].trim();
 
 function shotHTML(p, eager) {
+  if (p.demo) {
+    const v = p.demo, [w, h] = v.size || [1920, 1080];
+    return `<figure class="demo-video" itemscope itemtype="https://schema.org/VideoObject">
+      <video class="demo-video__player" muted loop playsinline preload="none" poster="${esc(v.poster)}" width="${w}" height="${h}" aria-label="${esc(v.label)}" data-autoplay-lazy>
+        <source data-src="${esc(v.webm)}" type="video/webm">
+        <source data-src="${esc(v.mp4)}" type="video/mp4">
+        <track kind="captions" src="${esc(v.captions)}" srclang="en" label="English" default>
+      </video>
+      <button class="demo-video__sound" type="button" aria-label="Play with sound">▶ Play with sound</button>
+    </figure>`;
+  }
   if (!p.image) {
     return `<div class="pc-shot pc-type"><span class="tp-title">${esc(p.title)}</span></div>`;
   }
@@ -182,7 +204,7 @@ function cardHTML(p, i) {
       <div class="pc-tags"><span class="chip ${esc(p.tagType)}">${esc(p.tag)}</span></div>
       <h3>${esc(p.title)}</h3>
       <p class="pc-sum">${esc(summary(p))}</p>
-      <details class="pc-more"><summary>Details</summary><p>${esc(p.desc)}</p></details>
+      <details class="pc-more"><summary>Details</summary><p>${esc(p.desc)}</p>${p.demo && p.demo.transcript ? `<details class="demo-transcript"><summary>Video transcript</summary><p>${esc(p.demo.transcript)}</p></details>` : ""}</details>
       <div class="stack">${p.stack.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
       ${links}
     </div>
@@ -211,6 +233,46 @@ function renderProjects() {
       });
   }, { rootMargin: "0px 0px -6% 0px" });
   cards.forEach((c) => io.observe(c));
+}
+
+/* ---------- Project demo video ----------
+   Loads when ~200px from the viewport, plays muted on loop, pauses off-screen.
+   Reduced motion: poster only until the button is pressed.
+   Button (or the video) restarts from 0 with sound; pressing again mutes.
+   Captions are burned into the video, so the track stays loaded but hidden. */
+function demoVideos() {
+  document.querySelectorAll("video[data-autoplay-lazy]").forEach((video) => {
+    const btn = video.parentElement.querySelector(".demo-video__sound");
+    let loaded = false;
+    const load = () => {
+      if (loaded) return;
+      loaded = true;
+      video.querySelectorAll("source[data-src]").forEach((s) => { s.src = s.dataset.src; });
+      video.load();
+    };
+    const play = () => { const r = video.play(); if (r) r.catch(() => {}); };
+    const hideTrack = () => { if (video.textTracks[0]) video.textTracks[0].mode = "hidden"; };
+    const setBtn = () => {
+      const on = !video.muted && !video.paused;
+      btn.textContent = on ? "🔇 Mute" : "▶ Play with sound";
+      btn.setAttribute("aria-label", on ? "Mute" : "Play with sound");
+    };
+    const toggle = () => {
+      load();
+      if (video.muted || video.paused) { video.currentTime = 0; video.muted = false; play(); }
+      else { video.muted = true; if (reduceMotion) video.pause(); }
+      hideTrack(); setBtn();
+    };
+    btn.addEventListener("click", toggle);
+    video.addEventListener("click", toggle);
+    ["play", "pause", "volumechange"].forEach((e) => video.addEventListener(e, setBtn));
+    hideTrack();
+    if (!("IntersectionObserver" in window)) { load(); if (!reduceMotion) play(); return; }
+    new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { if (!reduceMotion) { load(); play(); } }
+      else if (!video.paused) video.pause();
+    }), { rootMargin: "200px 0px" }).observe(video);
+  });
 }
 
 /* ---------- Lightbox ---------- */
@@ -691,6 +753,7 @@ contour();
 portraitFallback();
 nameBlock();
 renderProjects();
+demoVideos();
 renderReels();
 lightbox();
 sliders();
