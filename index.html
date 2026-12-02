@@ -20,7 +20,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>●</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,800;1,900&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,800;1,900&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="preload" as="image" href="assets/mahnoor-cutout.webp" type="image/webp" fetchpriority="high">
 <link rel="preload" as="image" href="public/videos/skimmy-outbound-crm-demo-poster.webp" type="image/webp" media="(min-width: 768px) and (min-height: 860px)">
 <link rel="stylesheet" href="styles.css">
@@ -107,7 +107,7 @@
 
       <div class="reach hero-up" aria-label="Reach me">
         <a class="r-yellow" href="mailto:mahnouor@gmail.com">Email</a>
-        <a href="https://cal.com/mahnoor-umar-plzhcx/book-a-call-with-me-for-project" target="_blank" rel="noopener">Book a call</a>
+        <a href="mailto:mahnouor@gmail.com?subject=Book%20a%20call" data-book>Book a call</a>
         <a href="https://www.linkedin.com/in/mahnoor-umar-a61027226/" target="_blank" rel="noopener">LinkedIn</a>
         <a class="r-dark" href="https://github.com/mahnouor1" target="_blank" rel="noopener">GitHub</a>
       </div>
@@ -204,7 +204,7 @@
         <ul class="ig-fan reveal" id="ig-fan"></ul>
       </section>
 
-      <h3 class="ach sm reveal"><span class="sticker">Badges &amp; certificates <span class="spark">✦</span></span></h3>
+      <h3 class="ach sm reveal" id="badges"><span class="sticker">Badges &amp; certificates <span class="spark">✦</span></span></h3>
       <div class="badges reveal">
         <a class="badge" href="https://lablab.ai/u/@mahnouor/badges/first-submission" target="_blank" rel="noopener">
           <img src="assets/projects/badge-builder.webp" width="207" height="240" alt="lablab.ai Builder badge" loading="lazy" decoding="async">
@@ -254,20 +254,24 @@
         <p>CS graduate (2026) who started by automating my own store and now builds AI agents for a living.</p>
       </div>
       <div class="two">
-        <div class="card list reveal">
+        <div class="card list tr reveal" id="track-record">
           <h3>Track record</h3>
-          <div class="row"><span class="mono">Oct 2026 – now</span><div><b>AI Engineer, Outbound &amp; CRM · Skimmy AI · Part-time</b><p>Full-time · Australia, hybrid. Building Skimmy's AI voice agent, which answers calls, handles customer queries and books appointments.</p></div></div>
-          <div class="row"><span class="mono">Sep – Oct 2026</span><div><b>Lead GTM Engineer, Skimmy AI</b><p>Built Skimmy's outbound system from scratch in one month: Hermes for lead generation, a custom CRM that dedupes, checks websites and verifies mailboxes, JEV for ICP scoring with per-lead cost, and n8n + Gemini for personalised emails.</p></div></div>
-          <div class="row"><span class="mono">Aug 2025 – Sep 2026</span><div><b>AI Automation Engineer, Cloud Ordinate</b><p>Client builds for teams in Pakistan, the US, New Zealand and the Gulf: an n8n + OpenAI + Odoo CRM integration, a Telegram voice agent, a Botpress chatbot for Payze.nz, a multi-agent lead pipeline for an exporter, and a bilingual WhatsApp AI sales agent.</p></div></div>
-          <div class="row"><span class="mono">Jun – Aug 2025</span><div><b>Data Science Intern, 10Pearls</b><p>Built an end-to-end pipeline to predict air quality (AQI), reaching 89% accuracy with time-series features and a Random Forest model. Set up automated data collection, serverless CI/CD, and a Streamlit app with monitoring and retraining.</p></div></div>
-          <div class="row"><span class="mono">2024 – 2026</span><div><b>Founder, PurpleStore</b><p>Modest fashion brand shipping worldwide. My first automation testbed: WhatsApp assistant, order-confirmation calls, Meta ads.</p></div></div>
-          <div class="row"><span class="mono">2022 – 2026</span><div><b>B.Sc. Computer Science</b><p>Federal Urdu University, Karachi</p></div></div>
+          <ol class="tr-list">
+            <li class="tr-row"><b class="tr-role">AI Engineer, Outbound &amp; CRM · Skimmy AI <span class="tr-tag">Part-time</span></b><span class="tr-desc">Built the outbound engine: lead scoring, AI-written sequences, CRM and voice follow-ups.</span><span class="tr-date mono">Sep 2026 – now</span></li>
+            <li class="tr-row"><b class="tr-role">AI Voice Agent Developer · Freelance / client builds</b><span class="tr-desc">Voice agents on Retell AI and Vapi wired into n8n: inbound calls, booking, post-call SMS.</span><span class="tr-date mono">2025 – now</span></li>
+            <li class="tr-row"><b class="tr-role">AI Automation Engineer · Hawkr</b><span class="tr-desc">Booking and lead-capture automations, AI agents and email flows for the Hawkr platform.</span><span class="tr-date mono">Aug 2024 – Sep 2026</span></li>
+            <li class="tr-row"><b class="tr-role">AI Automation Engineer · Cloud Ordinate</b><span class="tr-desc">n8n and Make.com workflows and AI agents for client operations.</span><span class="tr-date mono">2024 – 2025</span></li>
+            <li class="tr-row"><b class="tr-role">Software Engineering Intern · 10Pearls</b><span class="tr-desc">Shipped features in a production web stack inside an agile team.</span><span class="tr-date mono">Jun – Aug 2025</span></li>
+            <li class="tr-row"><b class="tr-role">Founder · PurpleStore <span class="tr-tag">E-commerce</span></b><span class="tr-desc">Ran an online store end to end: storefront, orders, ads and customer support.</span><span class="tr-date mono">Mar 2023 – now</span></li>
+            <li class="tr-row"><b class="tr-role">BS Computer Science</b><span class="tr-desc">Federal Urdu University, Karachi</span><span class="tr-date mono">2022 – 2026</span></li>
+          </ol>
+          <p class="tr-voice mono">Voice stack · Retell · Vapi · n8n · Twilio · Google Sheets</p>
         </div>
         <div class="card list reveal" id="stack">
           <h3>Stack I use</h3>
           <div class="row"><span class="mono">Voice AI</span><div class="tools"><span>Pipecat</span><span>Deepgram</span><span>Retell</span><span>Vapi</span><span>Twilio</span></div></div>
           <div class="row"><span class="mono">LLMs &amp; agents</span><div class="tools"><span>OpenAI</span><span>Claude</span><span>Gemini</span><span>Ollama</span><span>Hermes Agent</span><span>MCP</span><span>LangChain</span><span>Botpress</span></div></div>
-          <div class="row"><span class="mono">Automation</span><div class="tools"><span>n8n</span><span>Apify</span><span>WhatsApp Cloud API</span><span>Webhooks</span><span>REST APIs</span><span>Cal.com</span><span>Odoo</span></div></div>
+          <div class="row"><span class="mono">Automation</span><div class="tools"><span>n8n</span><span>Apify</span><span>WhatsApp Cloud API</span><span>Webhooks</span><span>REST APIs</span><span>Odoo</span></div></div>
           <div class="row"><span class="mono">Code</span><div class="tools"><span>Python</span><span>TypeScript</span><span>Next.js</span><span>React</span><span>Node / Express</span><span>Flask</span><span>Streamlit</span><span>Tailwind</span></div></div>
           <div class="row"><span class="mono">Data</span><div class="tools"><span>Supabase</span><span>Postgres</span><span>Google Sheets</span><span>FAISS</span><span>ChromaDB</span></div></div>
           <div class="row"><span class="mono">ML</span><div class="tools"><span>scikit-learn</span><span>PyTorch</span><span>TensorFlow</span><span>YOLO</span></div></div>
@@ -277,23 +281,84 @@
     </div>
   </section>
 
-  <!-- ===================== CONTACT ===================== -->
-  <section class="contact" id="contact">
-    <div class="wrap">
-      <h2 class="reveal">Have calls, leads or admin eating your team's time?</h2>
-      <p class="reveal">Send me a short description of the process. I'll tell you plainly whether automation fixes it, what it would take and how long. Hiring for a remote role? Same inbox.</p>
-      <div class="cta reveal">
-        <a class="btn" href="https://cal.com/mahnoor-umar-plzhcx/book-a-call-with-me-for-project" target="_blank" rel="noopener">Book a call</a>
-        <a class="btn ghost" href="mailto:mahnouor@gmail.com">mahnouor@gmail.com</a>
-        <a class="btn ghost" href="https://github.com/mahnouor1" target="_blank" rel="noopener">GitHub</a>
-      </div>
-      <div class="foot mono">
-        <span>Mahnoor Umar, Karachi</span>
-        <span class="socials"><a href="https://www.linkedin.com/in/mahnoor-umar-a61027226/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/mahnouor1" target="_blank" rel="noopener">GitHub</a><a href="https://www.instagram.com/maha.automates/" target="_blank" rel="noopener">Instagram</a></span>
-      </div>
-    </div>
-  </section>
 </main>
+
+<!-- ===================== FOOTER (contact, booking, links) ===================== -->
+<footer class="sf" id="contact">
+  <div class="wrap">
+    <div class="sf-card">
+      <div class="sf-top">
+        <div class="sf-mail">
+          <span class="sf-label mono">Contact</span>
+          <a class="sf-email" href="mailto:mahnouor@gmail.com">mahnouor@gmail.com</a>
+        </div>
+        <div class="sf-book">
+          <a class="sf-btn" href="mailto:mahnouor@gmail.com?subject=Book%20a%20call" data-book>Book a call</a>
+          <span class="sf-note">Usually replies within 24 hours.</span>
+        </div>
+      </div>
+      <div class="sf-mid">
+        <div class="sf-who">
+          <b>Mahnoor Umar</b>
+          <span>AI Agent Engineer · GTM &amp; Outbound Systems</span>
+          <span class="mono">Karachi, Pakistan</span>
+        </div>
+        <nav class="sf-nav" aria-label="Footer">
+          <span class="sf-label mono">Navigate</span>
+          <ul>
+            <li><a href="#work">Work</a></li>
+            <li><a href="#track-record">Track record</a></li>
+            <li><a href="#clients">Trusted by</a></li>
+            <li><a href="#badges">Badges</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </nav>
+        <div class="sf-connect">
+          <span class="sf-label mono">Connect</span>
+          <div class="sf-icons">
+            <a href="https://www.linkedin.com/in/mahnoor-umar-a61027226/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.98 3.5a2.48 2.48 0 1 1-4.96 0 2.48 2.48 0 0 1 4.96 0zM.24 8h4.5v14H.24V8zm7.3 0h4.3v1.92h.06c.6-1.14 2.07-2.34 4.26-2.34 4.56 0 5.4 3 5.4 6.9V22h-4.5v-6.68c0-1.6-.03-3.64-2.22-3.64-2.22 0-2.56 1.73-2.56 3.52V22h-4.5V8z"/></svg></a>
+            <a href="https://github.com/mahnouor1" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+            <a href="https://www.instagram.com/maha.automates/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+            <a href="mailto:mahnouor@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 6 9 7 9-7"/></svg></a>
+          </div>
+        </div>
+      </div>
+      <div class="sf-mark" aria-hidden="true"><span>Mahnoor</span></div>
+      <div class="sf-bottom mono"><span>© 2026 Mahnoor</span><a href="#top">Back to top ↑</a></div>
+    </div>
+  </div>
+</footer>
+
+<!-- ===================== BOOKING MODAL (posts to /api/book) ===================== -->
+<dialog class="book" id="book" aria-labelledby="book-title">
+  <div class="book-card">
+    <button type="button" class="book-x" data-book-close aria-label="Close">×</button>
+    <div class="book-form-view">
+      <h2 id="book-title">Book a call</h2>
+      <p class="book-sub">30 minutes on Google Meet. Pick a time and I'll confirm by email.</p>
+      <form id="book-form" novalidate>
+        <div class="bf-field"><label for="bk-name">Full name</label><input id="bk-name" name="name" type="text" autocomplete="name" maxlength="100" required><span class="bf-err" id="bk-name-err"></span></div>
+        <div class="bf-field"><label for="bk-email">Work email</label><input id="bk-email" name="email" type="email" autocomplete="email" maxlength="254" required><span class="bf-err" id="bk-email-err"></span></div>
+        <div class="bf-field"><label for="bk-wa">WhatsApp number</label><input id="bk-wa" name="whatsapp" type="tel" autocomplete="tel" maxlength="24" required aria-describedby="bk-wa-hint"><span class="bf-hint" id="bk-wa-hint">Include country code, e.g. +92 300 1234567</span><span class="bf-err" id="bk-wa-err"></span></div>
+        <div class="bf-field"><label for="bk-company">Company <span class="bf-opt">(optional)</span></label><input id="bk-company" name="company" type="text" autocomplete="organization" maxlength="100"></div>
+        <div class="bf-row">
+          <div class="bf-field"><label for="bk-date">Preferred date</label><input id="bk-date" name="date" type="date" required><span class="bf-err" id="bk-date-err"></span></div>
+          <div class="bf-field"><label for="bk-time">Preferred time</label><select id="bk-time" name="time" required aria-describedby="bk-tz"><option value="">Pick a date first</option></select><span class="bf-hint" id="bk-tz"></span><span class="bf-err" id="bk-time-err"></span></div>
+        </div>
+        <div class="bf-field"><label for="bk-notes">What do you want to build? <span class="bf-opt">(optional)</span></label><textarea id="bk-notes" name="notes" rows="4" maxlength="1000"></textarea><span class="bf-hint"><span id="bk-count">0</span> / 1000</span></div>
+        <div class="bf-hp" aria-hidden="true"><label for="bk-website">Website</label><input id="bk-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="bf-alert" id="book-error" role="alert" hidden></div>
+        <button type="submit" class="sf-btn book-submit" id="book-submit">Request call</button>
+      </form>
+    </div>
+    <div class="book-done" id="book-done" hidden>
+      <span class="book-check" aria-hidden="true">✓</span>
+      <h2 tabindex="-1" id="book-done-title">Your request is in.</h2>
+      <p id="book-done-text"></p>
+      <button type="button" class="sf-btn" data-book-close>Done</button>
+    </div>
+  </div>
+</dialog>
 
 <!-- clip for the sticker photo: the circle plus a column above it so the head can break out -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">

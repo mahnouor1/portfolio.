@@ -886,6 +886,153 @@ function sliders() {
   });
 }
 
+/* ---------- Booking modal ("Book a call") ----------
+   Slots are 30 minutes, 11:00 to 20:00 Pakistan time (last start 19:30), shown in the visitor's own timezone.
+   Posts JSON to /api/book (Vercel function). Without JS the buttons fall back to a mailto link. */
+const BOOK_OWNER_TZ = "Asia/Karachi";
+const BOOK_EMAIL = "mahnouor@gmail.com";
+const BOOK_SLOTS = Array.from({ length: 18 }, (_, i) => `${String(11 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
+
+// offset of a timezone from UTC (ms) at a given instant
+function tzOffsetMs(instant, tz) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+    .formatToParts(instant).map((x) => [x.type, x.value]));
+  return Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - instant.getTime();
+}
+// "2026-12-05" + "16:30" in tz -> Date
+function zonedToDate(date, time, tz) {
+  const [y, mo, d] = date.split("-").map(Number), [h, mi] = time.split(":").map(Number);
+  const guess = Date.UTC(y, mo - 1, d, h, mi);
+  let t = guess - tzOffsetMs(new Date(guess), tz);
+  t = guess - tzOffsetMs(new Date(t), tz);
+  return new Date(t);
+}
+
+function booking() {
+  const dlg = document.getElementById("book");
+  const form = document.getElementById("book-form");
+  if (!dlg || !form || typeof dlg.showModal !== "function") return; // old browsers keep the mailto fallback
+  const $ = (id) => document.getElementById(id);
+  const visitorTz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch { return "UTC"; } })();
+  const dateIn = $("bk-date"), timeIn = $("bk-time"), notes = $("bk-notes"), submit = $("book-submit"), alertBox = $("book-error");
+  const formView = dlg.querySelector(".book-form-view"), done = $("book-done");
+  let opener = null;
+
+  $("bk-tz").textContent = `Times shown in ${visitorTz.replace(/_/g, " ")}`;
+  const localISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const fmtTime = (d) => new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", hour12: true, timeZone: visitorTz }).format(d);
+  const fmtDate = (d) => new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long", timeZone: visitorTz }).format(d);
+  const fmtDay = (d) => new Intl.DateTimeFormat(undefined, { weekday: "short", timeZone: visitorTz }).format(d);
+  const isSunday = (iso) => new Date(`${iso}T12:00:00Z`).getUTCDay() === 0;
+
+  function setErr(input, msg) {
+    const e = $(`${input.id}-err`);
+    if (e) e.textContent = msg || "";
+    if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+    if (msg && e) input.setAttribute("aria-errormessage", e.id);
+  }
+
+  function fillSlots() {
+    const iso = dateIn.value;
+    const prev = timeIn.value;
+    timeIn.innerHTML = "";
+    const add = (v, t, dis) => { const o = new Option(t, v); o.disabled = !!dis; timeIn.add(o); };
+    if (!iso) { add("", "Pick a date first"); return; }
+    if (isSunday(iso)) { add("", "No calls on Sundays"); return; }
+    const now = Date.now();
+    const slots = BOOK_SLOTS.map((s) => ({ s, at: zonedToDate(iso, s, BOOK_OWNER_TZ) })).filter((x) => x.at.getTime() > now);
+    if (!slots.length) { add("", "No times left on this day"); return; }
+    add("", "Choose a time");
+    slots.forEach(({ s, at }) => {
+      // if the slot falls on another day where the visitor is, say which day
+      const other = new Intl.DateTimeFormat("en-CA", { timeZone: visitorTz, year: "numeric", month: "2-digit", day: "2-digit" }).format(at) !== iso;
+      add(s, `${fmtTime(at)}${other ? `, ${fmtDay(at)}` : ""} (your time)`);
+    });
+    if (slots.some((x) => x.s === prev)) timeIn.value = prev;
+  }
+
+  function validate() {
+    const f = form.elements;
+    const checks = [
+      [f.name, f.name.value.trim() ? "" : "Please enter your full name."],
+      [f.email, !f.email.value.trim() ? "Please enter your work email." : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim()) ? "" : "That email doesn't look right."],
+      [f.whatsapp, (() => { const v = f.whatsapp.value.trim(); const digits = v.replace(/\D/g, "").length;
+        if (!v) return "Please enter your WhatsApp number.";
+        if (!v.startsWith("+")) return "Start with + and your country code, e.g. +92.";
+        if (!/^\+[\d\s\-().]+$/.test(v) || digits < 8 || digits > 15) return "Use 8 to 15 digits after the +.";
+        return ""; })()],
+      [f.date, !f.date.value ? "Please pick a date." : isSunday(f.date.value) ? "I don't take calls on Sundays. Please pick another day." : f.date.value < dateIn.min ? "Please pick today or a later date." : ""],
+      [f.time, !f.time.value ? "Please choose a time." : ""],
+    ];
+    let first = null;
+    checks.forEach(([el, msg]) => { setErr(el, msg); if (msg && !first) first = el; });
+    return first;
+  }
+
+  function open(e) {
+    if (e) e.preventDefault();
+    opener = document.activeElement;
+    dateIn.min = localISO(new Date());
+    fillSlots();
+    formView.hidden = false; done.hidden = true; alertBox.hidden = true;
+    document.documentElement.classList.add("book-open");
+    dlg.showModal();
+    $("bk-name").focus();
+  }
+  function close() { if (dlg.open) dlg.close(); }
+  dlg.addEventListener("close", () => {
+    document.documentElement.classList.remove("book-open");
+    if (opener && opener.focus) opener.focus();
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-book]")) open(e);
+    else if (e.target.closest("[data-book-close]")) close();
+  });
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); }); // backdrop
+  // keep Tab inside the modal (the page behind is already inert while it is open)
+  dlg.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    const items = [...dlg.querySelectorAll("button, input, select, textarea, a[href]")].filter((el) => !el.disabled && el.tabIndex >= 0 && el.offsetParent !== null);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  dateIn.addEventListener("change", () => { fillSlots(); setErr(dateIn, isSunday(dateIn.value) ? "I don't take calls on Sundays. Please pick another day." : ""); });
+  notes.addEventListener("input", () => { $("bk-count").textContent = notes.value.length; });
+  form.addEventListener("input", (e) => { if (e.target.getAttribute("aria-invalid")) setErr(e.target, ""); });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    alertBox.hidden = true;
+    const bad = validate();
+    if (bad) { bad.focus(); return; }
+    const f = form.elements;
+    const payload = {
+      name: f.name.value.trim(), email: f.email.value.trim(), whatsapp: f.whatsapp.value.trim(), company: f.company.value.trim(),
+      date: f.date.value, time: f.time.value, notes: f.notes.value.trim(), website: f.website.value, timezone: visitorTz,
+    };
+    submit.disabled = true; submit.textContent = "Sending...";
+    try {
+      const r = await fetch("/api/book", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok || !data.ok) throw Object.assign(new Error("failed"), { message400: r.status === 400 || r.status === 429 ? data.error : "" });
+      const at = zonedToDate(payload.date, payload.time, BOOK_OWNER_TZ);
+      $("book-done-text").textContent = `I've sent a Google Meet invite to ${payload.email}. See you on ${fmtDate(at)} at ${fmtTime(at)} (your time).`;
+      formView.hidden = true; done.hidden = false;
+      $("book-done-title").focus();
+      form.reset(); $("bk-count").textContent = "0"; fillSlots();
+    } catch (err) {
+      alertBox.innerHTML = `${err.message400 ? `${esc(err.message400)} ` : ""}Something went wrong. Email me directly at <a href="mailto:${BOOK_EMAIL}">${BOOK_EMAIL}</a>.`;
+      alertBox.hidden = false;
+    } finally {
+      submit.disabled = false; submit.textContent = "Request call";
+    }
+  });
+}
+
 /* ---------- Fade sections up once ---------- */
 function reveal() {
   const els = document.querySelectorAll(".reveal");
@@ -899,6 +1046,7 @@ function reveal() {
 contour();
 portraitFallback();
 protectPhotos();
+booking();
 nameBlock();
 renderProjects();
 demoVideos();
