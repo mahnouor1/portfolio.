@@ -4,20 +4,21 @@
 
 /* ---------- Feedback panel ("What people say about my builds") ----------
    file: screenshot in assets/feedback/trimmed/ (white margins cropped; originals in assets/feedback/)
-   short: first name on the tile caption · hl: phrase of the quote shown in a yellow chip */
+   short: first name on the tile caption · hl: phrase of the quote shown in a yellow chip
+   tile: optional sharper file in assets/feedback/ used for the reaction tile */
 const FEEDBACK = [
   { file: "deepgram-post-linkedin.png", short: "Deepgram", name: "Deepgram × Skimmy AI", role: "My LinkedIn post", platform: "LinkedIn", quote: "Deepgram reached out to us on LinkedIn after seeing what we're building with Skimmy, our voice AI receptionist for small businesses. Next step: their Startup Program.", hl: "Deepgram reached out", highlight: true },
   { file: "mohammad-sear-linkedin.png", short: "Mohammad", name: "Mohammad J Sear", role: "Founder & CEO, Simpli Human", platform: "LinkedIn", quote: "Building agentic voice workflows with Skimmy AI requires exactly that mindset, refusing to settle for demo vanity and focusing ruthlessly on customer utility.", hl: "focusing ruthlessly on customer utility" },
   { file: "manepalli-linkedin.png", short: "Manepalli", name: "Manepalli Satyanarayana", role: "AI & Automation Developer · CrewAI & LiteLLM", platform: "LinkedIn", quote: "Anyone can demo a happy-path AI agent, but sharing the real architectural trade-offs, latency bottlenecks, and what actually breaks in production is what helps engineers build reliable systems.", hl: "what actually breaks in production" },
   { file: "umar-bin-azam-linkedin.png", short: "Umar", name: "Umar Bin Azam", role: "Workflow Automation Engineer · n8n, Make.com, Zapier", platform: "LinkedIn", quote: "Load-testing parallel workers against a live database before sending a single outreach email is the right call.", hl: "the right call" },
   { file: "ricard-vidal-x.png", short: "Ricard", name: "Ricard Vidal Batiste", role: "@mobilereality", platform: "X", quote: "Good call testing that before sending. A double send to the same lead burns a domain and a prospect at once.", hl: "Good call testing that before sending" },
-  { file: "pasky-x.png", short: "Pasky", name: "Pasky The Software Engineer", role: "@pasky_u", platform: "X", quote: "Dogfooding your own CRM for live outbound is peak builder energy.", hl: "peak builder energy" },
+  { file: "pasky-x.png", tile: "pasky-x-crm.png", short: "Pasky", name: "Pasky The Software Engineer", role: "@pasky_u", platform: "X", quote: "Dogfooding your own CRM for live outbound is peak builder energy.", hl: "peak builder energy" },
   { file: "mitansh-x.png", short: "Mitansh", name: "Mitansh", role: "@mitansh_j07", platform: "X", quote: "Plugging an AI agent straight into the lead engine is a smart upgrade.", hl: "smart upgrade" },
   { file: "zeeshan-sohail-linkedin.png", short: "Zeeshan", name: "Muhammad Zeeshan Sohail", role: "AI Consultant · Business Process Automation", platform: "LinkedIn", quote: "Great working, Mahnoor. Does Skimmy AI support local languages like Urdu too?", hl: "Great working" },
   { file: "tabban-ghani-linkedin.png", short: "Tabban", name: "Tabban Ghani", role: "Software Engineer · NestJS, Node.js, TypeScript", platform: "LinkedIn", quote: "Would love to learn from you.", hl: "love to learn from you" },
   { file: "vinay-sharma-x.png", short: "Vinay", name: "Vinay Sharma", role: "@Vinaysharmax", platform: "X", quote: "Cool video.", hl: "Cool video" },
   { file: "looks-cool-linkedin.png", short: "AI Engineer", name: "AI Engineer, FAST NUCES", role: "LinkedIn comment", platform: "LinkedIn", quote: "Looks cool! Will you post a demo?", hl: "Will you post a demo?" },
-  { file: "atiq-umer-linkedin.png", short: "Atiq", name: "Atiq Umer", role: "LinkedIn connection", platform: "LinkedIn", quote: "Thank you so much Mahnoor, happy to have such helpful connections.", hl: "helpful connections" },
+  { file: "atiq-umer-linkedin.png", tile: "atiq-linkedin.png", short: "Atiq", name: "Atiq Umer", role: "LinkedIn connection", platform: "LinkedIn", quote: "Thank you so much Mahnoor, happy to have such helpful connections.", hl: "helpful connections" },
 ];
 
 /*
@@ -211,7 +212,7 @@ function shotHTML(p, eager) {
 
 function cardHTML(p, i) {
   const links = p.links ? `<div class="pc-links">${p.links.map(([t, u]) => `<a class="more" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div>` : "";
-  return `<li class="pc${i < 2 ? " pc-lg" : ""}">
+  return `<li class="pc${i === 0 ? " pc-lg" : ""}">
     <div class="pc-stage">
       <div class="pc-frame">
         <div class="pc-bar" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -604,21 +605,22 @@ function nameBlock() {
   word.addEventListener("pointerleave", () => { hover.style.opacity = "0"; });
 }
 
-/* ---------- Sticker photo fallback ---------- */
+/* ---------- Sticker photo: fallback + protection ---------- */
+// The photo is a CSS background, so a probe image tells us if the cutout failed to load;
+// then the CSS switches to the plain photo in a circle (.no-cutout).
 function portraitFallback() {
   const fig = document.getElementById("portrait");
-  const img = document.getElementById("portrait-img");
-  if (!fig || !img) return;
-  const fail = () => {
-    if (fig.classList.contains("no-cutout")) return;
-    fig.classList.add("no-cutout");
-    const pic = img.closest("picture");
-    const plain = document.createElement("img");
-    plain.src = "assets/mahnoor.jpg"; plain.alt = "Mahnoor Umar"; plain.width = 579; plain.height = 724;
-    pic.replaceWith(plain);
-  };
-  if (img.complete && img.naturalWidth === 0) fail();
-  img.addEventListener("error", fail, { once: true });
+  if (!fig) return;
+  const probe = new Image();
+  probe.addEventListener("error", () => fig.classList.add("no-cutout"), { once: true });
+  probe.src = document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp") ? "assets/mahnoor-cutout.webp" : "assets/mahnoor-cutout.png";
+}
+
+// Photos and videos of me: no right-click menu, no drag (on those elements only, not the page)
+function protectPhotos() {
+  const stop = (e) => { if (e.target.closest(".protect-photo")) e.preventDefault(); };
+  document.addEventListener("contextmenu", stop);
+  document.addEventListener("dragstart", stop);
 }
 
 /* ---------- Instagram fan: muted preview loops + full reel in a lightbox ---------- */
@@ -639,7 +641,7 @@ function renderReels() {
     return `
     <li class="ig-card" style="--tint:${hexToRgb(r.tint)};--r:${rot}deg;--y:${y}px">
       <a href="${esc(r.url)}" target="_blank" rel="noopener" data-reel="${r.n}" aria-label="${esc(`Play reel: ${r.title}, ${r.views}`)}">
-        <video muted loop playsinline preload="none" aria-hidden="true" data-n="${r.n}"></video>
+        <video class="protect-photo" muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true" data-n="${r.n}"></video>
         <span class="ig-shade" aria-hidden="true"></span>
         <span class="ig-top"><b>${esc(r.category)}</b><span>@mahnoor.ships</span></span>
         <span class="ig-bottom">
@@ -756,7 +758,7 @@ function feedbackPanel() {
       <span class="fbp-step">02 / Reactions</span>
       <div class="fbp-tiles" role="group" aria-label="Choose a comment">
         ${FEEDBACK.map((f, i) => `<button type="button" class="fbp-tile" data-i="${i}" aria-label="${esc(f.name)}, ${esc(f.platform)}">
-          <span class="fbp-thumb"><img src="${esc(src(f))}" alt="" loading="lazy" decoding="async"></span>
+          <span class="fbp-thumb"><img src="${esc(f.tile ? `assets/feedback/${f.tile}` : src(f))}" alt="" loading="lazy" decoding="async"></span>
           <span class="fbp-cap">${esc(f.short)} · ${esc(f.platform)}</span>
         </button>`).join("")}
       </div>
@@ -882,6 +884,7 @@ function reveal() {
 
 contour();
 portraitFallback();
+protectPhotos();
 nameBlock();
 renderProjects();
 demoVideos();

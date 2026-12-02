@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,800;1,900&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
-<link rel="preload" as="image" href="assets/mahnoor-cutout.webp" type="image/webp">
+<link rel="preload" as="image" href="assets/mahnoor-cutout.webp" type="image/webp" fetchpriority="high">
 <link rel="preload" as="image" href="public/videos/skimmy-outbound-crm-demo-poster.webp" type="image/webp" media="(min-width: 768px) and (min-height: 860px)">
 <link rel="stylesheet" href="styles.css">
 <script>document.documentElement.classList.add('js')</script>
@@ -96,11 +96,10 @@
     <figure class="portrait" id="portrait">
       <span class="ring" aria-hidden="true"></span>
       <span class="disc" aria-hidden="true"></span>
-      <span class="person">
-        <picture>
-          <source type="image/webp" srcset="assets/mahnoor-cutout.webp">
-          <img id="portrait-img" src="assets/mahnoor-cutout.png" width="1000" height="815" alt="Mahnoor Umar" fetchpriority="high">
-        </picture>
+      <!-- Photo is a CSS background (no "Open/Save image"); the shield on top takes clicks, drags and long-presses -->
+      <span class="person protect-photo" draggable="false">
+        <span class="person-img" id="portrait-img" role="img" aria-label="Mahnoor Umar" draggable="false"></span>
+        <span class="photo-shield" aria-hidden="true" draggable="false"></span>
       </span>
       <span class="tag tag-role mono">AI Agent Engineer</span>
     </figure>
@@ -127,10 +126,10 @@
     </div>
   </section>
 
-  <!-- ===================== CLIENTS ===================== -->
+  <!-- ===================== TRUSTED BY (id stays "clients" so links keep working) ===================== -->
   <section id="clients" class="section">
     <div class="wrap">
-      <h2 class="ach reveal"><span class="sticker">Clients <span class="spark">✦</span></span><span class="spark s2" aria-hidden="true">✦</span></h2>
+      <h2 class="ach reveal"><span class="sticker">Trusted by <span class="spark">✦</span></span><span class="spark s2" aria-hidden="true">✦</span></h2>
 
       <figure class="quote review reveal">
         <div class="rv-top">
@@ -191,13 +190,13 @@
           <img src="assets/projects/badge-builder.webp" width="207" height="240" alt="lablab.ai Builder badge" loading="lazy" decoding="async">
           <b>Builder</b><span class="tier bronze">Bronze</span>
           <p>Published my first hackathon submission</p>
-          <span class="src mono">lablab.ai, Nov 2025</span>
+          <span class="src mono">lablab.ai<span class="src-date">Nov 2025</span></span>
         </a>
         <a class="badge" href="https://lablab.ai/u/@mahnouor/badges/first-submission" target="_blank" rel="noopener">
           <img src="assets/projects/badge-team.webp" width="209" height="240" alt="lablab.ai Team Player badge" loading="lazy" decoding="async">
           <b>Team Player</b><span class="tier bronze">Bronze</span>
           <p>Created my first hackathon team</p>
-          <span class="src mono">lablab.ai, Nov 2025</span>
+          <span class="src mono">lablab.ai<span class="src-date">Nov 2025</span></span>
         </a>
         <div class="badge">
           <img src="assets/projects/badge-python.webp" width="233" height="240" alt="HackerRank Python badge, 2 stars" loading="lazy" decoding="async">
@@ -209,19 +208,19 @@
           <img src="assets/projects/badge-kaggle.webp" width="240" height="240" alt="Kaggle and Google AI Agents Intensive badge" loading="lazy" decoding="async">
           <b>AI Agents Intensive</b><span class="tier cert">Certificate</span>
           <p>5-Day AI Agents Intensive Course with Google</p>
-          <span class="src mono">Kaggle x Google, Dec 18, 2025</span>
+          <span class="src mono">Kaggle x Google<span class="src-date">Dec 18, 2025</span></span>
         </a>
         <button type="button" class="badge zoom" data-src="assets/badges/kaggle-gen-ai-certificate.png" data-alt="Kaggle x Google 5-Day Gen AI Intensive Course certificate of completion">
           <img src="assets/badges/kaggle-gen-ai-intensive.png" width="512" height="512" alt="Kaggle and Google Gen AI Intensive badge" loading="lazy" decoding="async">
           <b>Gen AI Intensive</b><span class="tier cert">Certificate</span>
           <p>Completed the 5-Day Gen AI Intensive Course with Google</p>
-          <span class="src mono">Kaggle x Google, Apr 22, 2025</span>
+          <span class="src mono">Kaggle x Google<span class="src-date">Apr 22, 2025</span></span>
         </button>
         <button type="button" class="badge zoom" data-src="assets/badges/kaggle-python-coder-certificate.png" data-alt="Kaggle Python Coder badge certificate, November 13, 2024">
           <img src="assets/badges/kaggle-python-coder.png" width="512" height="512" alt="Kaggle Python Coder badge" loading="lazy" decoding="async">
           <b>Python Coder</b><span class="tier cert">Certificate</span>
           <p>Earned the Python Coder badge on Kaggle</p>
-          <span class="src mono">Kaggle, Nov 13, 2024</span>
+          <span class="src mono">Kaggle<span class="src-date">Nov 13, 2024</span></span>
         </button>
       </div>
     </div>
@@ -292,7 +291,7 @@
 
 <dialog class="reel-lb" id="reel-lb" aria-label="Reel">
   <button type="button" class="lb-close" id="reel-lb-close" aria-label="Close">×</button>
-  <video id="reel-lb-video" controls playsinline preload="none"></video>
+  <video id="reel-lb-video" class="protect-photo" controls controlslist="nodownload" disablepictureinpicture playsinline preload="none"></video>
   <a class="reel-lb-ig mono" id="reel-lb-ig" href="https://www.instagram.com/mahnoor.ships/" target="_blank" rel="noopener">Watch on Instagram ↗</a>
 </dialog>
 </body>
