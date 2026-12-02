@@ -382,9 +382,9 @@ a.badge:hover { transform: translate(-2px, -2px) rotate(-1deg); box-shadow: 7px 
 .ig-handle { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .ig-handle:hover { color: var(--blue); }
 
-/* card width: ~300px, smaller on narrower screens so the whole fan (about 5.5 card widths incl. overlap and tilt) fits */
+/* card width: ~300px, smaller on narrower screens so the whole fan (4 cards ≈ 3.9 card widths incl. overlap and tilt) fits */
 .ig-fan {
-  --w: min(300px, calc((100vw - 64px) / 5.5));
+  --w: min(300px, calc((100vw - 64px) / 3.9));
   list-style: none; margin: 0; padding: 36px 0 64px; display: flex; justify-content: center;
 }
 .ig-card {
@@ -394,34 +394,29 @@ a.badge:hover { transform: translate(-2px, -2px) rotate(-1deg); box-shadow: 7px 
   transition: transform .3s ease; container-type: inline-size;
 }
 .ig-card:first-child { margin-left: 0; }
-/* the arc: outer cards tilt more and sit lower */
-.ig-card:nth-child(1) { --r: -8deg; --y: 44px; }
-.ig-card:nth-child(2) { --r: -5deg; --y: 18px; }
-.ig-card:nth-child(3) { --r: -2deg; --y: 4px; }
-.ig-card:nth-child(4) { --r: 2deg;  --y: 4px; }
-.ig-card:nth-child(5) { --r: 5deg;  --y: 18px; }
-.ig-card:nth-child(6) { --r: 8deg;  --y: 44px; }
+/* the arc (--r tilt, --y drop per card) is set by main.js for however many cards are shown */
 
 .ig-card > a {
   position: relative; display: block; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 14px;
-  background: rgb(var(--tint)); color: #fff; text-decoration: none;
+  background: #1a1a1a; color: #fff; text-decoration: none;
   box-shadow: 0 22px 40px -18px rgba(17, 17, 17, .45), 0 4px 12px rgba(17, 17, 17, .12);
 }
 .ig-card > a:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
-.ig-card img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
-.ig-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(var(--tint) / .3) 0%, rgb(var(--tint) / .55) 50%, rgb(var(--tint) / .85) 100%); }
-/* light film grain */
+.ig-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* card colour only on the bottom 40%, so the face and burned-in captions stay clear */
+.ig-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: linear-gradient(180deg, rgb(var(--tint) / 0) 0%, rgb(var(--tint) / .85) 100%); }
+/* light film grain, on the coloured band only */
 .ig-card > a::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: overlay;
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40%; pointer-events: none; opacity: .22; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.ig-top, .ig-bottom { position: absolute; z-index: 1; left: 7cqw; right: 7cqw; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
+.ig-top, .ig-bottom { position: absolute; z-index: 1; left: 7cqw; right: 7cqw; text-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
 .ig-top { top: 7cqw; display: flex; flex-direction: column; gap: 2px; }
 /* the next card overlaps this one's right edge, so keep the text clear of that strip (not on the last card or on phones) */
 .ig-card:not(:last-child) :is(.ig-top, .ig-bottom) { right: 24cqw; }
 .ig-top b { font: 700 max(11px, 4.4cqw)/1.2 var(--sans); letter-spacing: .02em; }
-.ig-top span { font: 400 max(10.5px, 4cqw)/1.2 var(--sans); opacity: .78; }
+.ig-top span { font: 400 max(10.5px, 4cqw)/1.2 var(--sans); opacity: .85; }
 .ig-bottom { bottom: 7cqw; display: flex; flex-direction: column; gap: 4px; }
 .ig-title { font: 700 clamp(15px, 7.3cqw, 22px)/1.15 var(--sans); letter-spacing: -.01em; }
 .ig-line { font: 400 max(11px, 4.6cqw)/1.35 var(--sans); opacity: .85; }
@@ -460,6 +455,13 @@ a.badge:hover { transform: translate(-2px, -2px) rotate(-1deg); box-shadow: 7px 
 @media (prefers-reduced-motion: reduce) and (max-width: 767px) {
   .ig-card:hover, .ig-card:focus-within { transform: none; }
 }
+
+/* full reel player */
+.reel-lb { border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); padding: 0; background: #111; overflow: hidden; }
+.reel-lb::backdrop { background: rgba(17, 17, 17, .82); }
+.reel-lb video { display: block; height: min(80vh, 1280px); max-width: 92vw; aspect-ratio: 9 / 16; background: #111; }
+.reel-lb-ig { display: block; padding: 9px 12px; text-align: center; font-size: 12px; color: var(--bg); background: var(--ink); text-decoration: none; border-top: 1.5px solid #333; }
+.reel-lb-ig:hover { color: var(--yellow); }
 
 /* ---------- Experience + Stack ---------- */
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }

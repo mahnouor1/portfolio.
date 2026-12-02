@@ -115,24 +115,26 @@ const PROJECTS = [
 ];
 
 /*
-  REELS: the "Watch me build in public" Instagram cards, left to right (6 cards make the fan).
+  REELS: the "Watch me build in public" cards, left to right. Files live in public/reels/:
+     reel-N-preview.webm / reel-N-preview.mp4   6-second muted loop shown on the card
+     reel-N-full.mp4                            full reel with sound, opened on click
+     reel-N.webp                                poster (first second)
+  Fields:
+     n         file number N
+     ready     false hides the card until its files are in public/reels/
      category  small bold label, top left
-     subtitle  lighter line under it
      title     bold line at the bottom
      line      one short line under the title
      views     view count text
-     url       link to the reel
-     cover     cover image (portrait, about 3:4). If the file is missing the card shows its tint only.
-     tint      overlay colour
+     url       the reel on Instagram ("Watch on Instagram" in the player)
+     tint      colour of the gradient at the bottom of the card
 */
 const REEL_PROFILE = "https://www.instagram.com/mahnoor.ships/";
 const REELS = [
-  { category: "AI Agents", subtitle: "@mahnoor.ships", title: "Cron jobs explained", line: "Automate anything on a schedule", views: "3,087 views", url: REEL_PROFILE, cover: "public/reels/reel-1.jpg", tint: "#7A2433" },
-  { category: "AI Tools", subtitle: "@mahnoor.ships", title: "Not ChatGPT", line: "The tool I use instead", views: "3,189 views", url: REEL_PROFILE, cover: "public/reels/reel-2.jpg", tint: "#9C6B6B" },
-  { category: "Build in public", subtitle: "@mahnoor.ships", title: "2am build", line: "Shipping at 2am", views: "2,211 views", url: REEL_PROFILE, cover: "public/reels/reel-3.jpg", tint: "#5E6B47" },
-  { category: "AI Engineering", subtitle: "@mahnoor.ships", title: "Always do this", line: "One rule for every agent", views: "5,502 views", url: REEL_PROFILE, cover: "public/reels/reel-4.jpg", tint: "#4B3A8C" },
-  { category: "Voice AI", subtitle: "@mahnoor.ships", title: "Voice agents", line: "How I build voice agents", views: "0 views", url: REEL_PROFILE, cover: "public/reels/reel-5.jpg", tint: "#B5582E" },
-  { category: "n8n", subtitle: "@mahnoor.ships", title: "Workflow tips", line: "My n8n setup", views: "0 views", url: REEL_PROFILE, cover: "public/reels/reel-6.jpg", tint: "#3A2620" },
+  { n: 1, ready: false, category: "AI Engineering", title: "Always do this", line: "One rule for every agent", views: "5,502 views", url: REEL_PROFILE, tint: "#4B3A8C" },
+  { n: 2, ready: true, category: "AI Agents", title: "Cron jobs explained", line: "Automate anything on a schedule", views: "3,087 views", url: REEL_PROFILE, tint: "#7A2433" },
+  { n: 3, ready: true, category: "AI Tools", title: "Not ChatGPT", line: "The tool I use instead", views: "3,189 views", url: REEL_PROFILE, tint: "#9C6B6B" },
+  { n: 4, ready: true, category: "Build in public", title: "2am build", line: "Shipping at 2am", views: "2,211 views", url: REEL_PROFILE, tint: "#5E6B47" },
 ];
 
 /* ==========================================================
@@ -588,19 +590,27 @@ function renderFeedback() {
   dup.innerHTML = html;
 }
 
-/* ---------- Instagram fan ---------- */
+/* ---------- Instagram fan: muted preview loops + full reel in a lightbox ---------- */
 const hexToRgb = (h) => { const n = parseInt(h.replace("#", ""), 16); return `${n >> 16} ${(n >> 8) & 255} ${n & 255}`; };
 const WAVE = [5, 9, 14, 8, 12, 16, 10, 6, 13, 9, 5, 11]; // bar heights in px, decorative
+const reelFile = (n, kind) => `public/reels/reel-${n}${kind}`;
+// the arc for however many cards are shown: outer cards tilt more and sit lower
+const ARC = { 1: [[0, 0]], 2: [[-2, 4], [2, 4]], 3: [[-5, 18], [0, 0], [5, 18]], 4: [[-5, 18], [-2, 4], [2, 4], [5, 18]],
+  5: [[-5, 18], [-2, 4], [0, 0], [2, 4], [5, 18]], 6: [[-8, 44], [-5, 18], [-2, 4], [2, 4], [5, 18], [8, 44]] };
 
 function renderReels() {
   const fan = document.getElementById("ig-fan");
   if (!fan) return;
-  fan.innerHTML = REELS.map((r, i) => `
-    <li class="ig-card" style="--tint:${hexToRgb(r.tint)};--n:${i}">
-      <a href="${esc(r.url)}" target="_blank" rel="noopener" aria-label="${esc(`${r.title}: ${r.category} reel on Instagram, ${r.views}`)}">
-        <img src="${esc(r.cover)}" alt="${esc(`Reel cover: ${r.title}`)}" width="600" height="800" loading="lazy" decoding="async">
+  const list = REELS.filter((r) => r.ready);
+  const arc = ARC[list.length] || [];
+  fan.innerHTML = list.map((r, i) => {
+    const [rot, y] = arc[i] || [0, 0];
+    return `
+    <li class="ig-card" style="--tint:${hexToRgb(r.tint)};--r:${rot}deg;--y:${y}px">
+      <a href="${esc(r.url)}" target="_blank" rel="noopener" data-reel="${r.n}" aria-label="${esc(`Play reel: ${r.title}, ${r.views}`)}">
+        <video muted loop playsinline preload="none" aria-hidden="true" data-n="${r.n}"></video>
         <span class="ig-shade" aria-hidden="true"></span>
-        <span class="ig-top"><b>${esc(r.category)}</b><span>${esc(r.subtitle)}</span></span>
+        <span class="ig-top"><b>${esc(r.category)}</b><span>@mahnoor.ships</span></span>
         <span class="ig-bottom">
           <b class="ig-title">${esc(r.title)}</b>
           <span class="ig-line">${esc(r.line)}</span>
@@ -611,13 +621,79 @@ function renderReels() {
           </span>
         </span>
       </a>
-    </li>`).join("");
-  // a missing cover just leaves the tinted card, never a broken-image icon
-  fan.querySelectorAll("img").forEach((img) => {
-    const drop = () => img.remove();
-    if (img.complete && img.naturalWidth === 0 && img.getAttribute("loading") !== "lazy") drop();
-    img.addEventListener("error", drop, { once: true });
+    </li>`;
+  }).join("");
+  reelPreviews(fan);
+  reelPlayer(fan);
+}
+
+// Previews: posters once the section is near; video only after the page has fully loaded,
+// only near the screen, and never on Save-Data / 2g / 3g or with reduced motion (posters only then).
+function reelPreviews(fan) {
+  const videos = [...fan.querySelectorAll("video")];
+  if (!videos.length) return;
+  const conn = navigator.connection || {};
+  const postersOnly = reduceMotion || conn.saveData === true || /(^|-)(2g|3g)$/.test(conn.effectiveType || "");
+  const phone = matchMedia("(max-width: 767px)");
+  const near = new Set(), inRow = new Set();
+  let loaded = document.readyState === "complete";
+
+  const setPoster = (v) => { if (!v.poster) v.poster = reelFile(v.dataset.n, ".webp"); };
+  const update = () => {
+    videos.forEach((v) => {
+      // on phones only the card actually in view in the row plays
+      const want = !postersOnly && loaded && near.has(v) && (!phone.matches || inRow.has(v));
+      if (want) {
+        if (!v.dataset.src) {
+          v.dataset.src = "1";
+          v.innerHTML = `<source src="${reelFile(v.dataset.n, "-preview.webm")}" type="video/webm"><source src="${reelFile(v.dataset.n, "-preview.mp4")}" type="video/mp4">`;
+          v.load();
+        }
+        if (v.paused) v.play().catch(() => {});
+      } else if (!v.paused) v.pause();
+    });
+  };
+
+  if (!("IntersectionObserver" in window)) { videos.forEach(setPoster); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) { setPoster(e.target); near.add(e.target); } else near.delete(e.target);
+    });
+    update();
+  }, { rootMargin: "200px" });
+  const rowIo = new IntersectionObserver((entries) => {
+    entries.forEach((e) => (e.intersectionRatio >= 0.6 ? inRow.add(e.target) : inRow.delete(e.target)));
+    update();
+  }, { root: fan, threshold: [0, 0.6, 1] });
+  videos.forEach((v) => { io.observe(v); rowIo.observe(v); });
+  phone.addEventListener("change", update);
+  if (!loaded) window.addEventListener("load", () => { loaded = true; update(); }, { once: true });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) videos.forEach((v) => v.pause()); else update(); });
+}
+
+// Full reel: loaded only when a card is clicked; stopped and unloaded on close.
+function reelPlayer(fan) {
+  const dlg = document.getElementById("reel-lb");
+  const vid = document.getElementById("reel-lb-video");
+  const ig = document.getElementById("reel-lb-ig");
+  const close = document.getElementById("reel-lb-close");
+  if (!dlg || typeof dlg.showModal !== "function") return; // old browsers: the card link opens Instagram
+  fan.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-reel]");
+    if (!a) return;
+    e.preventDefault();
+    const r = REELS.find((x) => String(x.n) === a.dataset.reel);
+    vid.poster = reelFile(r.n, ".webp");
+    vid.src = reelFile(r.n, "-full.mp4");
+    ig.href = r.url;
+    dlg.setAttribute("aria-label", `Reel: ${r.title}`);
+    dlg.showModal();
+    vid.play().catch(() => {});
   });
+  const stop = () => { vid.pause(); vid.removeAttribute("src"); vid.load(); };
+  dlg.addEventListener("close", stop); // covers ×, Esc and click outside
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  close.addEventListener("click", () => dlg.close());
 }
 
 /* ---------- Auto-scrolling sliders (teams / feedback) ---------- */
