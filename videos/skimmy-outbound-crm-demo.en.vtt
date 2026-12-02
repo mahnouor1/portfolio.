@@ -1,0 +1,33 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.000
+I built Skimmy AI's outbound system in one month.
+
+2
+00:00:04.000 --> 00:00:10.000
+One dashboard: 857 leads, 188 qualified, 278 verified emails.
+
+3
+00:00:10.500 --> 00:00:15.500
+Every lead is checked for ICP fit, website and mailbox, live over SMTP.
+
+4
+00:00:15.500 --> 00:00:21.500
+Hermes, my lead discovery agent, turns a plain-English request into qualified leads.
+
+5
+00:00:21.500 --> 00:00:25.000
+It runs daily on a schedule. Fifty runs, zero manual work.
+
+6
+00:00:25.000 --> 00:00:29.500
+Qualified leads auto-enroll into campaigns, and n8n sends the emails.
+
+7
+00:00:30.000 --> 00:00:33.500
+Analytics track replies, bounces and opt-outs in one place.
+
+8
+00:00:33.500 --> 00:00:38.000
+Jev, my AI classifier, scores every lead hot, warm or cold.

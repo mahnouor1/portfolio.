@@ -18,6 +18,26 @@
 <meta name="author" content="Mahnoor Umar">
 <link rel="canonical" href="https://mahnoor.cloudordinate.com/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Mahnoor Umar","jobTitle":"AI Agent Developer","worksFor":{"@type":"Organization","name":"Skimmy AI"},"address":{"@type":"PostalAddress","addressLocality":"Karachi","addressCountry":"PK"},"url":"https://mahnoor.cloudordinate.com/","sameAs":["https://github.com/mahnouor1","https://www.linkedin.com/in/mahnoor-umar-a61027226/"],"knowsAbout":["AI voice agents","n8n","Lead generation","LLM agents","CRM automation"]}</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "Skimmy AI outbound CRM demo: an outbound system built in one month",
+  "description": "40-second demo of the outbound system Mahnoor Umar (AI Agent Engineer, GTM & Outbound Systems) built for Skimmy AI: a custom CRM dashboard with 857 leads, 188 qualified and 278 verified emails, SMTP mailbox verification, the Hermes lead discovery agent running daily, n8n email campaigns, outreach analytics and the Jev AI lead classifier.",
+  "thumbnailUrl": "https://mahnoor.cloudordinate.com/videos/skimmy-outbound-crm-demo-poster.webp",
+  "contentUrl": "https://mahnoor.cloudordinate.com/videos/skimmy-outbound-crm-demo.mp4",
+  "uploadDate": "2026-12-03",
+  "duration": "PT40S",
+  "inLanguage": "en",
+  "transcript": "I built Skimmy AI's outbound system in one month. One dashboard: 857 leads, 188 qualified, 278 verified emails. Every lead is checked for ICP fit, website and mailbox, live over SMTP. Hermes, my lead discovery agent, turns a plain-English request into qualified leads. It runs daily on a schedule. Fifty runs, zero manual work. Qualified leads auto-enroll into campaigns, and n8n sends the emails. Analytics track replies, bounces and opt-outs in one place. Jev, my AI classifier, scores every lead hot, warm or cold.",
+  "creator": {
+    "@type": "Person",
+    "name": "Mahnoor Umar",
+    "jobTitle": "AI Agent Engineer · GTM & Outbound Systems",
+    "url": "https://mahnoor.cloudordinate.com"
+  }
+}
+</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>●</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -348,6 +368,18 @@ a.badge:hover { transform: translate(-2px, -2px) rotate(-1deg); box-shadow: 7px 
   .shot-col { border-right: 0; border-bottom: 2px solid var(--ink); }
   .slider-arrows .count { display: none; }
 }
+
+/* demo video */
+.demo-video { margin: 0; width: 100%; height: 100%; position: relative; }
+.demo-video__player { display: block; width: 100%; height: 100%; object-fit: cover; background: #F7F6F2; cursor: pointer; }
+.demo-video__sound { position: absolute; right: 10px; bottom: 10px; min-height: 44px; padding: 0 14px; font: 600 12px var(--mono); color: var(--ink); background: #FFE45C; border: 2px solid var(--ink); border-radius: 999px; box-shadow: 3px 3px 0 var(--ink); cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.demo-video__sound:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.demo-video__sound:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.demo-video__sound:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.demo-transcript { font: 12px var(--mono); }
+.demo-transcript summary { font-weight: 600; cursor: pointer; }
+.demo-transcript p { margin-top: 10px; font: 13px/1.5 var(--sans); color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .demo-video__sound { transition: none; } }
 </style>
 </head>
 <body>
@@ -408,14 +440,33 @@ a.badge:hover { transform: translate(-2px, -2px) rotate(-1deg); box-shadow: 7px 
 
     <div class="grid3">
       <article class="card reveal">
-        <a class="thumb" href="https://crm-roadmap-xi.vercel.app/" target="_blank" rel="noopener"><img src="crm.e54194ec.webp" alt="Skimmy CRM dashboard: 142 total leads, 109 qualified, 111 verified emails" width="800" height="492" loading="lazy" decoding="async"></a>
+        <div class="thumb">
+          <figure class="demo-video" itemscope itemtype="https://schema.org/VideoObject">
+            <video
+              class="demo-video__player"
+              muted loop playsinline preload="none"
+              poster="videos/skimmy-outbound-crm-demo-poster.webp"
+              width="1920" height="970"
+              aria-label="Demo of the Skimmy AI outbound CRM built by Mahnoor Umar: dashboard, lead verification, Hermes lead discovery, campaigns, analytics and the Jev AI lead classifier"
+              data-autoplay-lazy>
+              <source data-src="videos/skimmy-outbound-crm-demo.webm" type="video/webm">
+              <source data-src="videos/skimmy-outbound-crm-demo.mp4" type="video/mp4">
+              <track kind="captions" src="videos/skimmy-outbound-crm-demo.en.vtt" srclang="en" label="English" default>
+            </video>
+            <button class="demo-video__sound" type="button" aria-label="Play with sound">▶ Play with sound</button>
+          </figure>
+        </div>
         <div class="body">
           <div><span class="chip live">Live · Skimmy AI</span></div>
           <h3>An outbound system built in one month</h3>
           <p>As Lead GTM Engineer I built everything that feeds Skimmy's sales. Hermes finds leads, the CRM imports them, removes duplicates, checks each website and verifies the mailbox, JEV scores them, and n8n + Gemini sends the emails. Sending is capped per inbox so the domain stays healthy.</p>
-          <div class="proof">142 leads in the CRM · 109 qualified · 111 verified emails</div>
+          <div class="proof">857 leads in the CRM · 188 qualified · 278 verified emails</div>
           <div class="stack"><span><i class="ic" data-i="n8n"></i>n8n</span><span><i class="ic" data-i="gemini"></i>Gemini</span><span><i class="ic" data-i="crm"></i>Custom CRM</span><span><i class="ic" data-i="verify"></i>Mailbox verification</span><span><i class="ic" data-i="smtp"></i>SMTP</span><span><i class="ic" data-i="server"></i>Oracle Cloud VPS</span></div>
           <a class="more" href="https://crm-roadmap-xi.vercel.app/" target="_blank" rel="noopener">See the CRM roadmap ↗</a>
+          <details class="demo-transcript">
+            <summary>Video transcript</summary>
+            <p>I built Skimmy AI's outbound system in one month. One dashboard: 857 leads, 188 qualified, 278 verified emails. Every lead is checked for ICP fit, website and mailbox, live over SMTP. Hermes, my lead discovery agent, turns a plain-English request into qualified leads. It runs daily on a schedule. Fifty runs, zero manual work. Qualified leads auto-enroll into campaigns, and n8n sends the emails. Analytics track replies, bounces and opt-outs in one place. Jev, my AI classifier, scores every lead hot, warm or cold.</p>
+          </details>
         </div>
       </article>
 
@@ -685,6 +736,46 @@ document.querySelectorAll('[data-slider]').forEach(root => {
   track.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 50) { go(i + (dx < 0 ? 1 : -1)); restart(); } });
   if (slides.length < 2) root.querySelector('.slider-progress').style.display = 'none';
   go(0); restart();
+});
+
+/* demo video: lazy autoplay (muted) + play with sound */
+document.querySelectorAll('video[data-autoplay-lazy]').forEach(video => {
+  const btn = video.parentElement.querySelector('.demo-video__sound');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let loaded = false;
+  const load = () => {
+    if (loaded) return; loaded = true;
+    video.querySelectorAll('source[data-src]').forEach(s => { s.src = s.dataset.src; });
+    video.load();
+  };
+  const play = () => { const p = video.play(); if (p) p.catch(() => {}); };
+  /* captions are burned into the video; keep the track loaded (a11y/SEO) but don't draw it twice */
+  const showCaptions = () => { if (video.textTracks[0]) video.textTracks[0].mode = 'hidden'; };
+  const setBtn = () => {
+    const on = !video.muted && !video.paused;
+    btn.textContent = on ? '🔇 Mute' : '▶ Play with sound';
+    btn.setAttribute('aria-label', on ? 'Mute' : 'Play with sound');
+  };
+  const toggle = () => {
+    load();
+    if (video.muted || video.paused) { video.currentTime = 0; video.muted = false; play(); }
+    else { video.muted = true; if (reduce) video.pause(); }
+    showCaptions(); setBtn();
+  };
+  btn.addEventListener('click', toggle);
+  video.addEventListener('click', toggle);
+  video.addEventListener('play', setBtn);
+  video.addEventListener('pause', setBtn);
+  video.addEventListener('volumechange', setBtn);
+  showCaptions();
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { if (!reduce) { load(); play(); } }
+      else if (!video.paused) video.pause();
+    }), { rootMargin: '200px 0px' }).observe(video);
+  } else {
+    load(); if (!reduce) play();
+  }
 });
 </script>
 </body>
