@@ -2,6 +2,24 @@
    CONTENT: edit project text here. Layout code is further down.
    ========================================================== */
 
+/* ---------- Feedback panel ("What people say about my builds") ----------
+   file: screenshot in assets/feedback/trimmed/ (white margins cropped; originals in assets/feedback/)
+   short: first name on the tile caption · hl: phrase of the quote shown in a yellow chip */
+const FEEDBACK = [
+  { file: "deepgram-post-linkedin.png", short: "Deepgram", name: "Deepgram × Skimmy AI", role: "My LinkedIn post", platform: "LinkedIn", quote: "Deepgram reached out to us on LinkedIn after seeing what we're building with Skimmy, our voice AI receptionist for small businesses. Next step: their Startup Program.", hl: "Deepgram reached out", highlight: true },
+  { file: "mohammad-sear-linkedin.png", short: "Mohammad", name: "Mohammad J Sear", role: "Founder & CEO, Simpli Human", platform: "LinkedIn", quote: "Building agentic voice workflows with Skimmy AI requires exactly that mindset, refusing to settle for demo vanity and focusing ruthlessly on customer utility.", hl: "focusing ruthlessly on customer utility" },
+  { file: "manepalli-linkedin.png", short: "Manepalli", name: "Manepalli Satyanarayana", role: "AI & Automation Developer · CrewAI & LiteLLM", platform: "LinkedIn", quote: "Anyone can demo a happy-path AI agent, but sharing the real architectural trade-offs, latency bottlenecks, and what actually breaks in production is what helps engineers build reliable systems.", hl: "what actually breaks in production" },
+  { file: "umar-bin-azam-linkedin.png", short: "Umar", name: "Umar Bin Azam", role: "Workflow Automation Engineer · n8n, Make.com, Zapier", platform: "LinkedIn", quote: "Load-testing parallel workers against a live database before sending a single outreach email is the right call.", hl: "the right call" },
+  { file: "ricard-vidal-x.png", short: "Ricard", name: "Ricard Vidal Batiste", role: "@mobilereality", platform: "X", quote: "Good call testing that before sending. A double send to the same lead burns a domain and a prospect at once.", hl: "Good call testing that before sending" },
+  { file: "pasky-x.png", short: "Pasky", name: "Pasky The Software Engineer", role: "@pasky_u", platform: "X", quote: "Dogfooding your own CRM for live outbound is peak builder energy.", hl: "peak builder energy" },
+  { file: "mitansh-x.png", short: "Mitansh", name: "Mitansh", role: "@mitansh_j07", platform: "X", quote: "Plugging an AI agent straight into the lead engine is a smart upgrade.", hl: "smart upgrade" },
+  { file: "zeeshan-sohail-linkedin.png", short: "Zeeshan", name: "Muhammad Zeeshan Sohail", role: "AI Consultant · Business Process Automation", platform: "LinkedIn", quote: "Great working, Mahnoor. Does Skimmy AI support local languages like Urdu too?", hl: "Great working" },
+  { file: "tabban-ghani-linkedin.png", short: "Tabban", name: "Tabban Ghani", role: "Software Engineer · NestJS, Node.js, TypeScript", platform: "LinkedIn", quote: "Would love to learn from you.", hl: "love to learn from you" },
+  { file: "vinay-sharma-x.png", short: "Vinay", name: "Vinay Sharma", role: "@Vinaysharmax", platform: "X", quote: "Cool video.", hl: "Cool video" },
+  { file: "looks-cool-linkedin.png", short: "AI Engineer", name: "AI Engineer, FAST NUCES", role: "LinkedIn comment", platform: "LinkedIn", quote: "Looks cool! Will you post a demo?", hl: "Will you post a demo?" },
+  { file: "atiq-umer-linkedin.png", short: "Atiq", name: "Atiq Umer", role: "LinkedIn connection", platform: "LinkedIn", quote: "Thank you so much Mahnoor, happy to have such helpful connections.", hl: "helpful connections" },
+];
+
 /*
   PROJECTS: shown in "Selected work", in this order. The first two get the large cards.
 
@@ -285,7 +303,7 @@ function lightbox() {
     const z = e.target.closest(".zoom");
     if (!z) return;
     img.src = z.dataset.src; img.alt = z.dataset.alt || "";
-    dlg.classList.toggle("lb-compact", z.classList.contains("fb-card"));
+    dlg.classList.toggle("lb-compact", z.classList.contains("fbp-frame"));
     dlg.showModal();
   });
   // Esc closes natively; a click on the backdrop lands on the dialog itself
@@ -709,7 +727,120 @@ function reelPlayer(fan) {
   close.addEventListener("click", () => dlg.close());
 }
 
-/* ---------- Auto-scrolling sliders (teams / feedback) ---------- */
+/* ---------- Feedback panel: auto-advancing preview / tiles / quote ---------- */
+// The progress bar's CSS animation is the clock: when it ends, the next item shows.
+// It only runs while the panel is in view, not hovered or focused, and not held after a click.
+function feedbackPanel() {
+  const root = document.getElementById("fbp");
+  if (!root || !FEEDBACK.length) return;
+  const n = FEEDBACK.length;
+  const src = (f) => `assets/feedback/trimmed/${f.file}`;
+  const pad = (k) => String(k).padStart(2, "0");
+  const alt = (f) => `${f.platform} ${f.platform === "X" ? "reply" : "comment"} by ${f.name}: ${f.quote}`;
+  const mark = (f) => {
+    const k = f.hl ? f.quote.indexOf(f.hl) : -1;
+    if (k < 0) return esc(f.quote);
+    return `${esc(f.quote.slice(0, k))}<mark>${esc(f.hl)}</mark>${esc(f.quote.slice(k + f.hl.length))}`;
+  };
+
+  root.innerHTML = `
+    <div class="fbp-col fbp-post">
+      <span class="fbp-step">01 / Post</span>
+      <button type="button" class="fbp-frame zoom" aria-label="Open the full screenshot">
+        ${FEEDBACK.map((f, i) => `<img src="${esc(src(f))}" alt="" loading="lazy" decoding="async" data-i="${i}">`).join("")}
+        <span class="fbp-pos" aria-hidden="true"></span>
+      </button>
+      <div class="fbp-bar" aria-hidden="true"><i></i></div>
+    </div>
+    <div class="fbp-col fbp-reacts">
+      <span class="fbp-step">02 / Reactions</span>
+      <div class="fbp-tiles" role="group" aria-label="Choose a comment">
+        ${FEEDBACK.map((f, i) => `<button type="button" class="fbp-tile" data-i="${i}" aria-label="${esc(f.name)}, ${esc(f.platform)}">
+          <span class="fbp-thumb"><img src="${esc(src(f))}" alt="" loading="lazy" decoding="async"></span>
+          <span class="fbp-cap">${esc(f.short)} · ${esc(f.platform)}</span>
+        </button>`).join("")}
+      </div>
+    </div>
+    <div class="fbp-col fbp-says">
+      <span class="fbp-step">03 / What they said</span>
+      <div class="fbp-stack">
+        ${FEEDBACK.map((f, i) => `<figure class="fbp-item" data-i="${i}">
+          <figcaption class="fbp-who"><b>${esc(f.name)}</b><span>${esc(f.role)}</span><em class="fbp-plat ${f.platform === "X" ? "x" : "li"}">${esc(f.platform)}</em></figcaption>
+          <blockquote>${mark(f)}</blockquote>
+          ${f.highlight ? '<span class="fbp-hl">Highlight</span>' : `<span class="fbp-foot">${f.platform === "X" ? "Public reply" : "Public comment"} · ${esc(f.platform)}</span>`}
+        </figure>`).join("")}
+      </div>
+    </div>`;
+
+  const frame = root.querySelector(".fbp-frame");
+  const pos = root.querySelector(".fbp-pos");
+  const bar = root.querySelector(".fbp-bar i");
+  const shots = [...frame.querySelectorAll("img")];
+  const tiles = [...root.querySelectorAll(".fbp-tile")];
+  const items = [...root.querySelectorAll(".fbp-item")];
+  const stack = root.querySelector(".fbp-stack");
+  let cur = -1, inView = false, hover = false, focus = false, held = false, holdTimer = 0;
+
+  const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+
+  function show(i, user) {
+    i = (i + n) % n;
+    if (i === cur) return;
+    const f = FEEDBACK[i];
+    if (cur >= 0) { shots[cur].classList.remove("on"); tiles[cur].classList.remove("on"); tiles[cur].removeAttribute("aria-current"); items[cur].classList.remove("on"); }
+    cur = i;
+    shots[i].classList.add("on");
+    tiles[i].classList.add("on"); tiles[i].setAttribute("aria-current", "true");
+    restart(items[i], "on");
+    pos.textContent = `${f.platform.toUpperCase()} · ${pad(i + 1)} / ${pad(n)}`;
+    frame.dataset.src = src(f); frame.dataset.alt = alt(f);
+    frame.setAttribute("aria-label", `Open the full screenshot: ${f.name}`);
+    // announce only changes the visitor made, not the automatic ones
+    stack.setAttribute("aria-live", user ? "polite" : "off");
+    // keep the active tile visible in the mobile scroll row without moving the page
+    const row = tiles[i].parentElement;
+    if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: tiles[i].offsetLeft - row.offsetLeft - 8, behavior: reduceMotion ? "auto" : "smooth" });
+    if (!reduceMotion) restart(bar, "go");
+  }
+
+  function sync() {
+    root.classList.toggle("running", !reduceMotion && inView && !hover && !focus && !held);
+  }
+
+  function hold() {
+    held = true; clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => { held = false; sync(); }, 10000);
+    sync();
+  }
+
+  bar.addEventListener("animationend", () => show(cur + 1));
+
+  tiles.forEach((t, i) => {
+    t.addEventListener("click", () => { show(i, true); hold(); });
+    t.addEventListener("keydown", (e) => {
+      const cols = getComputedStyle(t.parentElement).gridAutoFlow.startsWith("column") ? 1 : 3;
+      const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols, Home: -i, End: n - 1 - i }[e.key];
+      if (step === undefined) return;
+      e.preventDefault();
+      const j = (i + step + n) % n;
+      tiles[j].focus(); show(j, true); hold();
+    });
+  });
+
+  root.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hover = true; sync(); } });
+  root.addEventListener("pointerleave", () => { hover = false; sync(); });
+  // keyboard focus pauses (a mouse click on a tile only holds for 10 s)
+  root.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) { focus = true; sync(); } });
+  root.addEventListener("focusout", (e) => { if (!root.contains(e.relatedTarget)) { focus = false; sync(); } });
+
+  if (reduceMotion) root.classList.add("still");
+  show(0);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.35 }).observe(root);
+  } else { inView = true; sync(); }
+}
+
+/* ---------- Auto-scrolling slider (teams) ---------- */
 function sliders() {
   document.querySelectorAll("[data-slider]").forEach((slider) => {
     const track = slider.querySelector("[data-track]");
@@ -757,4 +888,5 @@ demoVideos();
 renderReels();
 lightbox();
 sliders();
+feedbackPanel();
 reveal();
