@@ -252,7 +252,7 @@ h2 { font-size: 40px; letter-spacing: -1px; line-height: 1.1; }
 .pc-lg .pc-body { justify-content: center; gap: 12px; padding: 32px 32px; }
 .pc-lg .pc-sum { -webkit-line-clamp: 3; }
 .pc-lg .pc-links { margin-top: 4px; }
-.pc-lg .stack { margin-top: 0; }
+.pc.pc-lg .stack { margin-top: 0; }
 
 /* area behind the browser frame: cream, turns yellow on hover */
 .pc-stage { padding: 16px 16px 0; background: var(--panel); border-bottom: 2px solid var(--ink); transition: background-color .2s ease; }

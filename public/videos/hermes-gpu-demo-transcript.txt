@@ -1,0 +1,1 @@
+Can a free GPU replace paid model calls? Two free T4 GPUs on Kaggle, checked first. Ollama serves the model across both cards. Qwen3 30B, with 64K context and tools confirmed. A speed test on a real lead prompt. Tool calling works, OpenAI-style. A key-protected proxy blocks everything else. ngrok exposes it to my agents. The goal: same lead quality, near-zero model cost.

@@ -74,13 +74,32 @@ const PROJECTS = [
     links: [["See the CRM roadmap ↗", "https://crm-roadmap-xi.vercel.app/"]],
   },
   {
-    title: "Hermes, a lead-gen agent you can talk to",
+    title: "Hawkr, an AI sales agent for WhatsApp",
+    tag: "Live · hawkr.online", tagType: "live",
+    image: "assets/projects/hawkr.webp", imageSize: [1600, 1000],
+    imageAlt: "Hawkr: WhatsApp chat where the AI agent sends matching laptops with live prices, next to the n8n workflow behind it with the AI agent and its order tools",
+    desc: "Hawkr replies to every WhatsApp customer in Arabic or English, day and night, takes the order and puts it in the dashboard. I built the n8n workflow behind it: messages come in through the WhatsApp Cloud API, an AI agent with chat memory checks the catalog and live stock, places, cancels or changes orders, handles returns and hands off to a human when needed. Voice notes are transcribed, product photos are sent from the catalog, and a health check runs every 15 minutes.",
+    proof: "Answers in Arabic or English, takes the order and syncs it to the CRM",
+    stack: ["n8n", "WhatsApp Cloud API", "AI agent", "Gemini", "Whisper", "Supabase", "Arabic + English"],
+    links: [["See it live ↗", "https://www.hawkr.online/en"]],
+  },
+  {
+    title: "Hermes, a lead-gen agent on a free self-hosted GPU",
     tag: "Live · Skimmy AI", tagType: "live",
-    image: "assets/projects/hermes.webp", imageSize: [800, 515],
-    imageAlt: "Hermes Agent console with the lead-engine MCP tools and 53 skills loaded",
-    desc: "Ask for leads in plain English and Hermes starts a background job. It scrapes Google Maps, crawls each business website for contact details and verifies the emails. Every job has a live log, and results land in the CRM.",
-    proof: "Runs on Nous Research's Hermes Agent with my own lead-engine MCP server",
-    stack: ["Hermes Agent", "Gemini", "Maps scraping", "Email verification", "MCP", "VPS"],
+    image: "assets/projects/hermes-gpu.webp", imageSize: [1600, 1000],
+    imageAlt: "Hermes Agent console with the lead-engine MCP tools, connected to a Kaggle notebook running Qwen3 30B with Ollama on two free T4 GPUs",
+    demo: {
+      webm: "public/videos/hermes-gpu-demo.webm",
+      mp4: "public/videos/hermes-gpu-demo.mp4",
+      poster: "public/videos/hermes-gpu-demo-poster.webp",
+      captions: "public/videos/hermes-gpu-demo.en.vtt",
+      size: [1920, 1126],
+      label: "Demo by Mahnoor Umar: Qwen3 30B self-hosted with Ollama on Kaggle's free 2x T4 GPUs, tool calling checked, behind a key-protected proxy and an ngrok endpoint for the Hermes lead-gen agent",
+      transcript: "Can a free GPU replace paid model calls? Two free T4 GPUs on Kaggle, checked first. Ollama serves the model across both cards. Qwen3 30B, with 64K context and tools confirmed. A speed test on a real lead prompt. Tool calling works, OpenAI-style. A key-protected proxy blocks everything else. ngrok exposes it to my agents. The goal: same lead quality, near-zero model cost.",
+    },
+    desc: "Ask Hermes for leads in plain English and it starts a background job: it scrapes Google Maps, crawls each business website for contact details and verifies the emails. It runs on Nous Research's Hermes Agent with my own lead-engine MCP server, and results land in the CRM. Model bills grow with every lead, so I'm now running Qwen3 30B with Ollama on Kaggle's free GPUs (2× NVIDIA T4) behind a key-protected proxy and an ngrok tunnel, so Hermes can call it like any API. Tool calling works; I'm testing whether it is reliable enough to replace Gemini.",
+    proof: "My own lead-engine MCP server on Hermes Agent, now testing a free self-hosted Qwen3 30B",
+    stack: ["Hermes Agent", "MCP", "Gemini", "Ollama", "Qwen3 30B", "Kaggle 2× T4", "ngrok", "Tool calling"],
   },
   {
     title: "JEV, an AI lead classifier that shows its cost",
@@ -90,15 +109,6 @@ const PROJECTS = [
     desc: "Pick a lead segment and a batch size, press Classify, and it runs in the background. Each lead comes back with the matching ICP, a verdict and a fit score, plus the real tokens, cost and processing time for that lead.",
     proof: "Last run: 10 leads scored in 7.9 s, about 470 ms per lead, 8,033 tokens",
     stack: ["Gemini", "ICP scoring", "Job queue", "Cost tracking"],
-  },
-  {
-    title: "Self-hosted LLM on a free GPU",
-    tag: "Testing", tagType: "testing",
-    image: "assets/projects/ollama.webp", imageSize: [900, 174],
-    imageAlt: "Kaggle notebook output: public ngrok endpoint serving qwen3-30b through Ollama, protected by a proxy key",
-    desc: "Model API bills grow with every lead you score. I'm running Qwen3 30B with Ollama on Kaggle's free GPUs (2× NVIDIA T4, 30 GB VRAM), behind a key-protected proxy and an ngrok tunnel so Hermes can call it like any API. Now testing whether its tool calling is reliable enough to replace Gemini.",
-    proof: "Goal: same lead quality at close to zero model cost",
-    stack: ["Ollama", "Kaggle 2× T4", "ngrok", "Tool calling", "Python"],
   },
   {
     title: "Multi-agent lead qualification for a salt exporter",
@@ -278,7 +288,11 @@ function demoVideos() {
     };
     const toggle = () => {
       load();
-      if (video.muted || video.paused) { video.currentTime = 0; video.muted = false; play(); }
+      if (video.muted || video.paused) {
+        // only one demo talks at a time: mute the others (they keep looping silently)
+        document.querySelectorAll("video[data-autoplay-lazy]").forEach((v) => { if (v !== video) v.muted = true; });
+        video.currentTime = 0; video.muted = false; play();
+      }
       else { video.muted = true; if (reduceMotion) video.pause(); }
       hideTrack(); setBtn();
     };
