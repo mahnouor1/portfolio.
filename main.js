@@ -223,6 +223,7 @@ function lightbox() {
     const z = e.target.closest(".zoom");
     if (!z) return;
     img.src = z.dataset.src; img.alt = z.dataset.alt || "";
+    dlg.classList.toggle("lb-compact", z.classList.contains("fb-card"));
     dlg.showModal();
   });
   // Esc closes natively; a click on the backdrop lands on the dialog itself
@@ -540,56 +541,6 @@ function portraitFallback() {
   img.addEventListener("error", fail, { once: true });
 }
 
-/* ---------- Feedback slider: uniform text cards from public comments ---------- */
-const FEEDBACK = [
-  { name: "Mohammad J Sear", role: "Founder & CEO, Simpli Human", platform: "LinkedIn",
-    quote: "Building agentic voice workflows with Skimmy AI requires exactly that mindset, refusing to settle for demo vanity and focusing ruthlessly on customer utility. Keep building with that clarity." },
-  { name: "Manepalli Satyanarayana", role: "AI & Automation Developer · CrewAI & LiteLLM", platform: "LinkedIn",
-    quote: "Anyone can demo a happy-path AI agent, but sharing the real architectural trade-offs, latency bottlenecks, and what actually breaks in production is what helps engineers build reliable systems." },
-  { name: "Umar Bin Azam", role: "Workflow Automation Engineer · n8n, Make.com, Zapier", platform: "LinkedIn",
-    quote: "Load-testing parallel workers against a live database before sending a single outreach email is the right call." },
-  { name: "Ricard Vidal Batiste", role: "@mobilereality", platform: "X",
-    quote: "Good call testing that before sending. A double send to the same lead burns a domain and a prospect at once." },
-  { name: "Pasky The Software Engineer", role: "@pasky_u", platform: "X",
-    quote: "Dogfooding your own CRM for live outbound is peak builder energy." },
-  { name: "Mitansh", role: "@mitansh_j07", platform: "X",
-    quote: "Plugging an AI agent straight into the lead engine is a smart upgrade." },
-  { name: "Muhammad Zeeshan Sohail", role: "AI Consultant · Business Process Automation", platform: "LinkedIn",
-    quote: "Great working, Mahnoor." },
-  { name: "Tabban Ghani", role: "Software Engineer · NestJS, Node.js, TypeScript", platform: "LinkedIn",
-    quote: "Would love to learn from you." },
-];
-
-function initials(name) {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
-
-function feedbackCardHTML(f) {
-  const badge = f.platform === "LinkedIn" ? "in" : "X";
-  return `<div class="fdb-card">
-    <div class="fdb-top">
-      <span class="fdb-avatar" aria-hidden="true">${esc(initials(f.name))}</span>
-      <div class="fdb-who">
-        <b class="fdb-name">${esc(f.name)}</b>
-        <span class="fdb-role">${esc(f.role)}</span>
-      </div>
-      <span class="fdb-platform" aria-label="${esc(f.platform)}">${badge}</span>
-    </div>
-    <p class="fdb-quote"><span class="fdb-qmark" aria-hidden="true">&ldquo;</span>${esc(f.quote)}</p>
-  </div>`;
-}
-
-function renderFeedback() {
-  const group = document.querySelector(".feedback-block [data-group]");
-  const dup = document.querySelector(".feedback-block [data-group-dup]");
-  if (!group || !dup) return;
-  const html = FEEDBACK.map(feedbackCardHTML).join("");
-  group.innerHTML = html;
-  dup.innerHTML = html;
-}
-
 /* ---------- Instagram fan: muted preview loops + full reel in a lightbox ---------- */
 const hexToRgb = (h) => { const n = parseInt(h.replace("#", ""), 16); return `${n >> 16} ${(n >> 8) & 255} ${n & 255}`; };
 const WAVE = [5, 9, 14, 8, 12, 16, 10, 6, 13, 9, 5, 11]; // bar heights in px, decorative
@@ -740,7 +691,6 @@ contour();
 portraitFallback();
 nameBlock();
 renderProjects();
-renderFeedback();
 renderReels();
 lightbox();
 sliders();
