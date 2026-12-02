@@ -23,6 +23,8 @@ If the cutout is missing, the page falls back to `assets/mahnoor.jpg` in a plain
 3. Set `imageSize` to the real pixel size: screenshots much taller than the 16:10 frame scroll on hover, very wide ones are shown whole, the rest zoom slightly.
 4. The first two projects get the large cards. Projects without an image show a typographic panel with the title.
 
+**Instagram reels**: put the 6 cover images in `public/reels/` as `reel-1.jpg` … `reel-6.jpg`, then edit titles, view counts and links in the `REELS` array in `main.js`.
+
 **Background lines**: tune `contour()` in `main.js` (`LEVELS`, `SCALE`, `RADIUS`, colours `INK`/`GOLD`).
 
 **Update your CV**: replace `assets/Mahnoor-Umar-CV.pdf`.

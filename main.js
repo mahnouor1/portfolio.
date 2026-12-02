@@ -114,6 +114,27 @@ const PROJECTS = [
   },
 ];
 
+/*
+  REELS: the "Watch me build in public" Instagram cards, left to right (6 cards make the fan).
+     category  small bold label, top left
+     subtitle  lighter line under it
+     title     bold line at the bottom
+     line      one short line under the title
+     views     view count text
+     url       link to the reel
+     cover     cover image (portrait, about 3:4). If the file is missing the card shows its tint only.
+     tint      overlay colour
+*/
+const REEL_PROFILE = "https://www.instagram.com/mahnoor.ships/";
+const REELS = [
+  { category: "AI Agents", subtitle: "@mahnoor.ships", title: "Cron jobs explained", line: "Automate anything on a schedule", views: "3,087 views", url: REEL_PROFILE, cover: "public/reels/reel-1.jpg", tint: "#7A2433" },
+  { category: "AI Tools", subtitle: "@mahnoor.ships", title: "Not ChatGPT", line: "The tool I use instead", views: "3,189 views", url: REEL_PROFILE, cover: "public/reels/reel-2.jpg", tint: "#9C6B6B" },
+  { category: "Build in public", subtitle: "@mahnoor.ships", title: "2am build", line: "Shipping at 2am", views: "2,211 views", url: REEL_PROFILE, cover: "public/reels/reel-3.jpg", tint: "#5E6B47" },
+  { category: "AI Engineering", subtitle: "@mahnoor.ships", title: "Always do this", line: "One rule for every agent", views: "5,502 views", url: REEL_PROFILE, cover: "public/reels/reel-4.jpg", tint: "#4B3A8C" },
+  { category: "Voice AI", subtitle: "@mahnoor.ships", title: "Voice agents", line: "How I build voice agents", views: "0 views", url: REEL_PROFILE, cover: "public/reels/reel-5.jpg", tint: "#B5582E" },
+  { category: "n8n", subtitle: "@mahnoor.ships", title: "Workflow tips", line: "My n8n setup", views: "0 views", url: REEL_PROFILE, cover: "public/reels/reel-6.jpg", tint: "#3A2620" },
+];
+
 /* ==========================================================
    LAYOUT CODE (no need to edit below)
    ========================================================== */
@@ -567,6 +588,38 @@ function renderFeedback() {
   dup.innerHTML = html;
 }
 
+/* ---------- Instagram fan ---------- */
+const hexToRgb = (h) => { const n = parseInt(h.replace("#", ""), 16); return `${n >> 16} ${(n >> 8) & 255} ${n & 255}`; };
+const WAVE = [5, 9, 14, 8, 12, 16, 10, 6, 13, 9, 5, 11]; // bar heights in px, decorative
+
+function renderReels() {
+  const fan = document.getElementById("ig-fan");
+  if (!fan) return;
+  fan.innerHTML = REELS.map((r, i) => `
+    <li class="ig-card" style="--tint:${hexToRgb(r.tint)};--n:${i}">
+      <a href="${esc(r.url)}" target="_blank" rel="noopener" aria-label="${esc(`${r.title}: ${r.category} reel on Instagram, ${r.views}`)}">
+        <img src="${esc(r.cover)}" alt="${esc(`Reel cover: ${r.title}`)}" width="600" height="800" loading="lazy" decoding="async">
+        <span class="ig-shade" aria-hidden="true"></span>
+        <span class="ig-top"><b>${esc(r.category)}</b><span>${esc(r.subtitle)}</span></span>
+        <span class="ig-bottom">
+          <b class="ig-title">${esc(r.title)}</b>
+          <span class="ig-line">${esc(r.line)}</span>
+          <span class="ig-row">
+            <span class="ig-play" aria-hidden="true"></span>
+            <span class="ig-wave" aria-hidden="true">${WAVE.map((h) => `<i style="height:${h}px"></i>`).join("")}</span>
+            <span class="ig-views mono">${esc(r.views)}</span>
+          </span>
+        </span>
+      </a>
+    </li>`).join("");
+  // a missing cover just leaves the tinted card, never a broken-image icon
+  fan.querySelectorAll("img").forEach((img) => {
+    const drop = () => img.remove();
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute("loading") !== "lazy") drop();
+    img.addEventListener("error", drop, { once: true });
+  });
+}
+
 /* ---------- Auto-scrolling sliders (teams / feedback) ---------- */
 function sliders() {
   document.querySelectorAll("[data-slider]").forEach((slider) => {
@@ -612,6 +665,7 @@ portraitFallback();
 nameBlock();
 renderProjects();
 renderFeedback();
+renderReels();
 lightbox();
 sliders();
 reveal();
