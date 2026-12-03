@@ -204,9 +204,18 @@ module.exports = async function handler(req, res) {
 
   try {
     // 1. Calendar event with a Google Meet link (only if the Calendar keys are set); Google emails the visitor its own invite
-    const calendarOn = CALENDAR_ENV.every((k) => process.env[k]);
-    const meetLink = calendarOn ? await createEvent(b, ownerTz) : "";
-    if (!calendarOn) console.log("[book] Calendar keys not set: sending emails only");
+    // If Calendar fails (e.g. an expired token), the booking still goes through by email only.
+    let calendarOn = CALENDAR_ENV.every((k) => process.env[k]);
+    let meetLink = "";
+    if (calendarOn) {
+      try {
+        meetLink = await createEvent(b, ownerTz);
+        console.log("[book] Calendar event created", meetLink ? "with a Meet link" : "WITHOUT a Meet link");
+      } catch (err) {
+        calendarOn = false;
+        console.error("[book] Calendar failed, sending emails only:", err && (err.response?.data || err.message || err));
+      }
+    } else console.log("[book] Calendar keys not set: sending emails only");
 
     // 2. Emails over Gmail SMTP
     const transport = nodemailer.createTransport({
@@ -255,9 +264,17 @@ async function createEvent(b, ownerTz) {
       reminders: { useDefault: true },
     },
   });
-  return event.hangoutLink
-    || ((event.conferenceData && event.conferenceData.entryPoints) || []).find((e) => e.entryPointType === "video")?.uri
+  const link = (ev) => ev.hangoutLink
+    || ((ev.conferenceData && ev.conferenceData.entryPoints) || []).find((e) => e.entryPointType === "video")?.uri
     || "";
+  // Meet is usually ready at once; if Google is still creating it, check again for a few seconds
+  let meet = link(event);
+  for (let i = 0; !meet && i < 4 && event.conferenceData?.createRequest?.status?.statusCode === "pending"; i++) {
+    await new Promise((r) => setTimeout(r, 1000));
+    const { data } = await calendar.events.get({ calendarId: process.env.GOOGLE_CALENDAR_ID || "primary", eventId: event.id });
+    meet = link(data);
+  }
+  return meet;
 }
 
 // exported for tests

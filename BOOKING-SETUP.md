@@ -55,6 +55,12 @@ Until the three Gmail settings are set, the function answers
 
 ## C. Refresh token (5 min)
 
+**Easiest:** add `http://localhost:5174/oauth2callback` as an Authorized redirect URI on the OAuth client,
+put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local`, then run `npm run google-auth`.
+It opens the Google login and writes `GOOGLE_REFRESH_TOKEN` straight into `.env.local` (never printed).
+Then copy that value into Vercel. The OAuth Playground steps below also work.
+
+
 1. Open **developers.google.com/oauthplayground**.
 2. Click the gear (top right) → tick **Use your own OAuth credentials** → paste the Client ID and Client secret.
 3. In the left box, type `https://www.googleapis.com/auth/calendar.events` → **Authorize APIs** → sign in with your Gmail → **Allow**
