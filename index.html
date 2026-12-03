@@ -99,7 +99,7 @@
       <a href="#experience">Experience</a>
       <a href="#stack">Stack</a>
       <a href="#contact">Contact</a>
-      <a class="btn-cv" href="assets/Mahnoor-Umar-CV.pdf?v=2026-12-03" download="Mahnoor-Umar-CV.pdf" target="_blank" rel="noopener">Download CV</a>
+      <a class="btn-cv" href="assets/Mahnoor-Umar-CV.pdf?v=2026-12-03" target="_blank" rel="noopener" data-cv aria-haspopup="dialog">View CV</a>
     </div>
   </div>
 </nav>
@@ -340,6 +340,20 @@
 </footer>
 
 <!-- ===================== BOOKING MODAL (posts to /api/book) ===================== -->
+<!-- ===================== CV MODAL ("View CV"; phones open the PDF in a new tab instead) ===================== -->
+<dialog class="cvm" id="cv-modal" aria-labelledby="cv-title" aria-modal="true">
+  <div class="cvm-panel">
+    <div class="cvm-bar">
+      <span class="cvm-title" id="cv-title">Mahnoor Umar · CV</span>
+      <div class="cvm-actions">
+        <a class="cvm-dl" href="assets/Mahnoor-Umar-CV.pdf?v=2026-12-03" download="Mahnoor-Umar-CV.pdf">Download PDF</a>
+        <button type="button" class="cvm-x" id="cv-close" aria-label="Close CV">×</button>
+      </div>
+    </div>
+    <iframe class="cvm-frame" id="cv-frame" title="Mahnoor Umar CV (PDF)"></iframe>
+  </div>
+</dialog>
+
 <dialog class="book" id="book" aria-labelledby="book-title">
   <div class="book-card">
     <button type="button" class="book-x" data-book-close aria-label="Close">×</button>

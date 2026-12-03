@@ -910,6 +910,45 @@ function sliders() {
   });
 }
 
+/* ---------- CV modal ("View CV") ----------
+   Desktop: the PDF opens in a modal (loaded on first open). Phones (< 768px): the link's
+   own target="_blank" opens the PDF in a new tab, since mobile browsers show PDFs in iframes badly.
+   Every [data-cv] link gets this behaviour. */
+function cvModal() {
+  const dlg = document.getElementById("cv-modal");
+  const frame = document.getElementById("cv-frame");
+  const closeBtn = document.getElementById("cv-close");
+  if (!dlg || !frame || typeof dlg.showModal !== "function") return; // old browsers: plain link to the PDF
+  const phone = matchMedia("(max-width: 767px)");
+  let opener = null;
+
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("a[data-cv]");
+    if (!link || phone.matches || e.metaKey || e.ctrlKey || e.shiftKey) return; // phones / new-tab clicks: default link
+    e.preventDefault();
+    opener = link;
+    if (!frame.getAttribute("src")) frame.src = `${link.getAttribute("href")}#navpanes=0&view=FitH`; // no thumbnail sidebar, fit to width
+    document.documentElement.classList.add("cv-open");
+    dlg.showModal();
+    closeBtn.focus();
+  });
+  const close = () => { if (dlg.open) dlg.close(); };
+  closeBtn.addEventListener("click", close);
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); }); // dark overlay
+  dlg.addEventListener("close", () => { // also runs on Esc
+    document.documentElement.classList.remove("cv-open");
+    if (opener && opener.focus) opener.focus();
+  });
+  // focus trap: Tab cycles through the download button, × and the PDF
+  dlg.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab") return;
+    const items = [...dlg.querySelectorAll("a[href], button, iframe")];
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+}
+
 /* ---------- Booking modal ("Book a call") ----------
    The visitor picks a timezone (defaults to their browser's). Slots are 30 minutes, 09:00 to 21:00 in THAT timezone
    (last start 20:30), minus anything in the past and anything touching 01:00-08:00 Pakistan time (sleeping hours).
@@ -1175,6 +1214,7 @@ footerArt();
 portraitFallback();
 protectPhotos();
 booking();
+cvModal();
 nameBlock();
 renderProjects();
 demoVideos();

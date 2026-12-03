@@ -616,6 +616,21 @@ a.badge:hover, button.badge:hover { transform: translate(-2px, -2px) rotate(-1de
 .sf-btn[disabled] { opacity: .65; cursor: progress; transform: none; box-shadow: 4px 4px 0 var(--ink); }
 #track-record, #badges, #clients, #work, #contact { scroll-margin-top: 16px; }
 
+/* ---------- CV modal ---------- */
+.cvm { width: min(900px, calc(100vw - 32px)); max-width: none; height: 90vh; max-height: 90vh; padding: 0; border: 0; background: transparent; overflow: visible; color: var(--ink); }
+.cvm::backdrop { background: rgba(17, 17, 17, .78); }
+.cvm-panel { display: flex; flex-direction: column; height: 100%; background: #fff; border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--yellow); margin-right: 8px; }
+html.cv-open { overflow: hidden; }
+.cvm-bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 18px; background: #F7F5EF; border-bottom: 2px solid var(--ink); }
+.cvm-title { font: 700 16px var(--sans); }
+.cvm-actions { display: flex; align-items: center; gap: 10px; }
+.cvm-dl { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; font: 700 14px var(--sans); color: var(--ink); background: var(--yellow); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); text-decoration: none; transition: transform .12s, box-shadow .12s; }
+.cvm-dl:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.cvm-x { width: 36px; height: 36px; border: 2px solid var(--ink); background: #fff; font: 700 22px/1 var(--sans); color: var(--ink); cursor: pointer; }
+.cvm-x:hover { background: var(--yellow); }
+.cvm-dl:focus-visible, .cvm-x:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.cvm-frame { flex: 1; width: 100%; min-height: 0; border: 0; background: #e9e7e1; }
+
 /* ---------- Booking modal ---------- */
 .book { width: min(520px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; border: 0; background: transparent; overflow: visible; color: var(--ink); }
 .book::backdrop { background: rgba(17, 17, 17, .7); }
