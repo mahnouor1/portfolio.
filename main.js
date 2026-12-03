@@ -1139,7 +1139,7 @@ function booking() {
       if (r.status === 503 && data.reason === "not_configured") throw Object.assign(new Error("off"), { off: true });
       if (!r.ok || !data.ok) throw Object.assign(new Error("failed"), { message400: r.status === 400 || r.status === 429 ? data.error : "" });
       const at = new Date(payload.start);
-      $("book-done-text").textContent = `Booked for ${fmtDate(at, tz)}, ${fmtTime(at, tz)} (${tzName(tz)}). The Google Meet link is in your email.`;
+      $("book-done-text").textContent = `Booked for ${fmtDate(at, tz)}, ${fmtTime(at, tz)} (${tzName(tz)}). ${data.meet === false ? "A confirmation is in your email, and I'll send the Google Meet link shortly." : "The Google Meet link is in your email."}`;
       formView.hidden = true; done.hidden = false;
       $("book-done-title").focus();
       form.reset(); zoneIn.value = tz; $("bk-count").textContent = "0"; fillSlots();

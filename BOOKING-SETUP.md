@@ -9,8 +9,15 @@ The "Book a call" buttons open a form on the site. When someone sends it, the se
 
 The form asks for: full name, work email, timezone, date, time, and "What do you want to build?" (optional).
 
-It needs 8 settings (environment variables). Their names are in `.env.example`.
-The first 6 in the table are required. Until they are all set, the function answers
+It uses up to 8 settings (environment variables). Their names are in `.env.example`.
+
+**Email-only mode (no Google Calendar):** only `GMAIL_USER`, `GMAIL_APP_PASSWORD` and `OWNER_EMAIL`
+are required (`OWNER_TIMEZONE` defaults to `Asia/Karachi`). If the three `GOOGLE_*` keys are missing, no
+calendar event is made: you get an email with the booking (their time and your Karachi time), the visitor gets
+a confirmation saying you'll send the Meet link shortly, and the site says the same. Add the Calendar keys
+later (steps B and C) to switch on automatic Meet links.
+
+Until the three Gmail settings are set, the function answers
 `503 { ok: false, reason: "not_configured" }` and the form says
 "Booking isn't switched on yet. Email me at … and I'll send a Meet link."
 **Never put the real values in any file that gets committed.** They only go into Vercel

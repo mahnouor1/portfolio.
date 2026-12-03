@@ -4,13 +4,12 @@
 // Nothing secret is ever sent back to the browser.
 
 const crypto = require("node:crypto");
-const { google } = require("googleapis");
 const nodemailer = require("nodemailer");
 
-const REQUIRED_ENV = [
-  "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REFRESH_TOKEN",
-  "GMAIL_USER", "GMAIL_APP_PASSWORD", "OWNER_EMAIL",
-];
+// Email (Gmail SMTP) is required. Calendar is optional: without its keys the booking is
+// emailed to both sides and Mahnoor sends the Meet link herself.
+const REQUIRED_ENV = ["GMAIL_USER", "GMAIL_APP_PASSWORD", "OWNER_EMAIL"];
+const CALENDAR_ENV = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REFRESH_TOKEN"];
 // Call hours, in the VISITOR's timezone: 30-minute slots starting 09:00 to 20:30 (so calls end by 21:00).
 // Slots that touch 01:00-08:00 in the owner's timezone (Pakistan, sleeping hours) are refused.
 // Keep in sync with BOOK_DAY_START / BOOK_DAY_END / BOOK_SLEEP in main.js.
@@ -92,14 +91,18 @@ function validate(body, ownerTz) {
 }
 
 /* ---------- emails ---------- */
-function ownerEmail(b, meetLink, ownerTz) {
+function ownerEmail(b, meetLink, ownerTz, calendar) {
   const when = fmtBoth(b.start, b.timeZone, ownerTz);
+  const theirs = `${fmtDate(b.start, b.timeZone)}, ${fmtTime(b.start, b.timeZone)}`;
+  const mine = `${fmtDate(b.start, ownerTz)}, ${fmtTime(b.start, ownerTz)}`;
+  const meet = calendar ? (meetLink || "(no link returned)") : "Not created yet: reply to them with a Meet link";
   const lines = [
     `Name: ${b.name}`,
     `Email: ${b.email}`,
-    `When: ${when}`,
     `Their timezone: ${b.timeZone}`,
-    `Google Meet: ${meetLink || "(no link returned)"}`,
+    `Their time: ${theirs}`,
+    `Your time (${ownerTz}): ${mine}`,
+    `Google Meet: ${meet}`,
     "",
     "What they want to build:",
     b.notes || "-",
@@ -110,9 +113,10 @@ function ownerEmail(b, meetLink, ownerTz) {
   <table style="border-collapse:collapse">
     ${row("Name", esc(b.name))}
     ${row("Email", `<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>`)}
-    ${row("When", `<strong>${esc(when)}</strong>`)}
     ${row("Their timezone", esc(b.timeZone))}
-    ${row("Google Meet", meetLink ? `<a href="${esc(meetLink)}">${esc(meetLink)}</a>` : "(no link returned)")}
+    ${row("Their time", esc(theirs))}
+    ${row(`Your time (${esc(ownerTz)})`, `<strong>${esc(mine)}</strong>`)}
+    ${row("Google Meet", meetLink ? `<a href="${esc(meetLink)}">${esc(meetLink)}</a>` : `<strong style="background:#FFE45C">${esc(meet)}</strong>`)}
   </table>
   <p style="margin:16px 0 4px;color:#6B6A64">What they want to build</p>
   <p style="margin:0;white-space:pre-wrap">${esc(b.notes || "-")}</p>
@@ -120,7 +124,7 @@ function ownerEmail(b, meetLink, ownerTz) {
   return { subject: `New call: ${b.name}, ${when}`, text: lines.join("\n"), html };
 }
 
-function visitorEmail(b, meetLink, ownerEmailAddr) {
+function visitorEmail(b, meetLink, ownerEmailAddr, calendar) {
   const first = b.name.split(/\s+/)[0];
   const when = `${fmtDate(b.start, b.timeZone)} at ${fmtTime(b.start, b.timeZone)}`;
   const text = [
@@ -130,7 +134,7 @@ function visitorEmail(b, meetLink, ownerEmailAddr) {
     "",
     `When: ${when} (${b.timeZone})`,
     "Length: 30 minutes on Google Meet",
-    `Join Google Meet: ${meetLink || "the link is in the calendar invite from Google"}`,
+    calendar ? `Join Google Meet: ${meetLink || "the link is in the calendar invite from Google"}` : "I'll send you the Google Meet link shortly.",
     "",
     "If you need to change the time, just reply to this email.",
     "",
@@ -138,7 +142,9 @@ function visitorEmail(b, meetLink, ownerEmailAddr) {
     "AI Agent Engineer · GTM & Outbound Systems",
     "https://mahnoor.cloudordinate.com",
   ].join("\n");
-  const button = meetLink
+  const button = !calendar
+    ? `<p style="margin:0">I'll send you the Google Meet link shortly.</p>`
+    : meetLink
     ? `<a href="${esc(meetLink)}" style="display:inline-block;background:#FFE45C;color:#111;text-decoration:none;font-weight:700;font-size:16px;padding:14px 24px;border:2px solid #111;box-shadow:4px 4px 0 #111">Join Google Meet</a>`
     : `<p style="margin:0">The Google Meet link is in the calendar invite from Google.</p>`;
   const html = `<!doctype html><html><body style="margin:0;padding:0;background:#EEEAE2">
@@ -197,35 +203,10 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    // 1. Calendar event with a Google Meet link, in the visitor's timezone; Google emails the visitor its own invite
-    const auth = new google.auth.OAuth2(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET);
-    auth.setCredentials({ refresh_token: process.env.GOOGLE_REFRESH_TOKEN });
-    const calendar = google.calendar({ version: "v3", auth });
-    const description = [
-      `Name: ${b.name}`,
-      `Email: ${b.email}`,
-      `When: ${fmtBoth(b.start, b.timeZone, ownerTz)}`,
-      "",
-      "What they want to build:",
-      b.notes || "-",
-    ].join("\n");
-    const { data: event } = await calendar.events.insert({
-      calendarId: process.env.GOOGLE_CALENDAR_ID || "primary",
-      conferenceDataVersion: 1,
-      sendUpdates: "all",
-      requestBody: {
-        summary: `Call with ${b.name}`,
-        description,
-        start: { dateTime: b.start.toISOString(), timeZone: b.timeZone },
-        end: { dateTime: b.end.toISOString(), timeZone: b.timeZone },
-        attendees: [{ email: b.email }],
-        conferenceData: { createRequest: { requestId: crypto.randomUUID(), conferenceSolutionKey: { type: "hangoutsMeet" } } },
-        reminders: { useDefault: true },
-      },
-    });
-    const meetLink = event.hangoutLink
-      || ((event.conferenceData && event.conferenceData.entryPoints) || []).find((e) => e.entryPointType === "video")?.uri
-      || "";
+    // 1. Calendar event with a Google Meet link (only if the Calendar keys are set); Google emails the visitor its own invite
+    const calendarOn = CALENDAR_ENV.every((k) => process.env[k]);
+    const meetLink = calendarOn ? await createEvent(b, ownerTz) : "";
+    if (!calendarOn) console.log("[book] Calendar keys not set: sending emails only");
 
     // 2. Emails over Gmail SMTP
     const transport = nodemailer.createTransport({
@@ -233,19 +214,51 @@ module.exports = async function handler(req, res) {
       auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD },
     });
     const from = { name: "Mahnoor Umar", address: process.env.GMAIL_USER };
-    const toOwner = ownerEmail(b, meetLink, ownerTz);
-    const toVisitor = visitorEmail(b, meetLink, process.env.OWNER_EMAIL);
+    const toOwner = ownerEmail(b, meetLink, ownerTz, calendarOn);
+    const toVisitor = visitorEmail(b, meetLink, process.env.OWNER_EMAIL, calendarOn);
     await Promise.all([
       transport.sendMail({ from, to: process.env.OWNER_EMAIL, replyTo: b.email, ...toOwner }),
       transport.sendMail({ from, to: b.email, replyTo: process.env.OWNER_EMAIL, ...toVisitor }),
     ]);
 
-    return res.status(200).json({ ok: true });
+    return res.status(200).json({ ok: true, meet: calendarOn });
   } catch (err) {
     console.error("[book] booking failed:", err && (err.response?.data || err.message || err));
     return res.status(500).json({ ok: false });
   }
 };
+
+async function createEvent(b, ownerTz) {
+  const { google } = require("googleapis"); // loaded only when Calendar is switched on
+  const auth = new google.auth.OAuth2(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET);
+  auth.setCredentials({ refresh_token: process.env.GOOGLE_REFRESH_TOKEN });
+  const calendar = google.calendar({ version: "v3", auth });
+  const description = [
+    `Name: ${b.name}`,
+    `Email: ${b.email}`,
+    `When: ${fmtBoth(b.start, b.timeZone, ownerTz)}`,
+    "",
+    "What they want to build:",
+    b.notes || "-",
+  ].join("\n");
+  const { data: event } = await calendar.events.insert({
+    calendarId: process.env.GOOGLE_CALENDAR_ID || "primary",
+    conferenceDataVersion: 1,
+    sendUpdates: "all",
+    requestBody: {
+      summary: `Call with ${b.name}`,
+      description,
+      start: { dateTime: b.start.toISOString(), timeZone: b.timeZone },
+      end: { dateTime: b.end.toISOString(), timeZone: b.timeZone },
+      attendees: [{ email: b.email }],
+      conferenceData: { createRequest: { requestId: crypto.randomUUID(), conferenceSolutionKey: { type: "hangoutsMeet" } } },
+      reminders: { useDefault: true },
+    },
+  });
+  return event.hangoutLink
+    || ((event.conferenceData && event.conferenceData.entryPoints) || []).find((e) => e.entryPointType === "video")?.uri
+    || "";
+}
 
 // exported for tests
 module.exports.validate = validate;
