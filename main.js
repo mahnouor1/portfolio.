@@ -68,7 +68,7 @@ const PROJECTS = [
       label: "Demo of the Skimmy AI outbound CRM built by Mahnoor Umar: dashboard, lead verification, Hermes lead discovery, campaigns, analytics and the Jev AI lead classifier",
       transcript: "I built Skimmy AI's outbound system in one month. One dashboard: 857 leads, 188 qualified, 278 verified emails. Every lead is checked for ICP fit, website and mailbox, live over SMTP. Hermes, my lead discovery agent, turns a plain-English request into qualified leads. It runs daily on a schedule. Fifty runs, zero manual work. Qualified leads auto-enroll into campaigns, and n8n sends the emails. Analytics track replies, bounces and opt-outs in one place. Jev, my AI classifier, scores every lead hot, warm or cold.",
     },
-    desc: "As Lead GTM Engineer I built everything that feeds Skimmy's sales. Hermes finds leads, the CRM imports them, removes duplicates, checks each website and verifies the mailbox, JEV scores them, and n8n + Gemini sends the emails. Sending is capped per inbox so the domain stays healthy.",
+    desc: "As AI Engineer for Outbound & CRM I built everything that feeds Skimmy's sales. Hermes finds leads, the CRM imports them, removes duplicates, checks each website and verifies the mailbox, JEV scores them, and n8n + Gemini sends the emails. Sending is capped per inbox so the domain stays healthy.",
     proof: "857 leads in the CRM · 188 qualified · 278 verified emails",
     stack: ["n8n", "Gemini", "Custom CRM", "Mailbox verification", "SMTP", "Oracle Cloud VPS"],
     links: [["See the CRM roadmap ↗", "https://crm-roadmap-xi.vercel.app/"]],

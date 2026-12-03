@@ -564,11 +564,10 @@ a.badge:hover, button.badge:hover { transform: translate(-2px, -2px) rotate(-1de
 .tr-row:first-child > * { border-top: 0; padding-top: 2px; }
 .tr-role { font-size: 15px; padding-right: 20px !important; }
 .tr-desc { padding-right: 20px !important; }
-.tr-tag { font: 600 11px var(--mono); color: var(--muted); margin-left: 6px; }
-.tr-desc { font-size: 14px; color: #333; overflow: hidden; text-overflow: ellipsis; }
+.tr-tag { display: block; margin-top: 3px; font: 600 11px var(--mono); color: var(--muted); } /* work type and location, under the title */
+.tr-desc { font-size: 14px; line-height: 1.5; color: #333; white-space: normal !important; }
 .tr-date { color: var(--muted); font-size: 12px; text-align: right; padding-top: 14px; }
 .tr-row:first-child > .tr-date { padding-top: 4px; }
-.tr-voice { margin-top: 14px; padding-top: 12px; border-top: 2px solid var(--ink); font-size: 11.5px; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); }
 .card { background: var(--card); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
 .list { padding: 26px 28px; }
 .list h3 { font-size: 20px; margin-bottom: 14px; }
