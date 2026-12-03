@@ -104,8 +104,8 @@ const PROJECTS = [
   {
     title: "JEV, an AI lead classifier that shows its cost",
     tag: "Live · Skimmy AI", tagType: "live",
-    image: "assets/projects/jev.webp", imageSize: [800, 482],
-    imageAlt: "JEV run: 10 leads classified with ICP, verdict, fit score, tokens and time per lead",
+    image: "assets/projects/jev-thumb.webp?v=3", imageSize: [1600, 1000],
+    imageAlt: "JEV run: 10 leads scored hot, warm or cold with tokens, cost and time per lead",
     desc: "Pick a lead segment and a batch size, press Classify, and it runs in the background. Each lead comes back with the matching ICP, a verdict and a fit score, plus the real tokens, cost and processing time for that lead.",
     proof: "Last run: 10 leads scored in 7.9 s, about 470 ms per lead, 8,033 tokens",
     stack: ["Gemini", "ICP scoring", "Job queue", "Cost tracking"],
@@ -113,8 +113,8 @@ const PROJECTS = [
   {
     title: "Multi-agent lead qualification for a salt exporter",
     tag: "Client project · Mar 2026", tagType: "client",
-    image: "assets/projects/n8n-salt.webp", imageSize: [900, 330],
-    imageAlt: "n8n workflow: form trigger, Apify actor, dataset, filter, enrichment HTTP request, JavaScript and Google Sheets",
+    image: "assets/projects/n8n-salt-thumb.webp?v=3", imageSize: [1600, 1000],
+    imageAlt: "n8n workflow: form, Apify scrape, filter, enrichment, JavaScript and Google Sheets",
     desc: "A Himalayan salt business needed bulk buyers, not random contacts. I planned and built an n8n pipeline: Apify scrapes importers and distributors, emails are enriched and validated, AI agents qualify each lead and write the outreach, and replies are read and handled automatically.",
     proof: "Logs buyer interest, product preference and estimated order quantity to Sheets for import planning",
     stack: ["n8n", "AI agents", "Apify", "Gmail", "Google Sheets"],
@@ -122,8 +122,8 @@ const PROJECTS = [
   {
     title: "Support chatbot for a fintech startup",
     tag: "Client · New Zealand", tagType: "client",
-    image: "assets/projects/payze.webp", imageSize: [600, 952],
-    imageAlt: "MayZe, the PayZe chatbot, explaining how to reload a PayZe card",
+    image: "assets/projects/payze-thumb.webp?v=3", imageSize: [1600, 1000],
+    imageAlt: "MayZe, the Payze.nz support chatbot, explaining how to reload a Payze card",
     desc: "Payze.nz was answering the same customer questions by hand. I built the bot in Botpress with a custom CSS frontend to match their brand, and connected it to their backend so it answers with real-time data instead of canned replies.",
     stack: ["Botpress", "Custom CSS", "API integration", "Webhooks"],
   },
@@ -138,16 +138,16 @@ const PROJECTS = [
   {
     title: "WhatsApp support for my own store",
     tag: "Live · own brand", tagType: "live",
-    image: "assets/projects/whatsapp.webp", imageSize: [540, 922],
-    imageAlt: "WhatsApp chat where the Purple Store assistant takes and confirms an order",
+    image: "assets/projects/whatsapp-agent.webp?v=3", imageSize: [1600, 1000],
+    imageAlt: "Purple Store WhatsApp AI agent: the n8n workflow (WhatsApp trigger, customer lookup, AI agent with Gemini, chat memory and order tools) next to a real chat where it takes and confirms an order",
     desc: "I run PurpleStore, a modest fashion brand, and customer messages were taking over my day. So I built an assistant that replies on WhatsApp in real time. It answers product questions, captures leads, takes orders and confirms them.",
     stack: ["n8n", "WhatsApp Cloud API", "Gemini", "Supabase", "Google Sheets"],
   },
   {
     title: "Automated order-confirmation calls",
     tag: "Live · own brand", tagType: "live",
-    image: "assets/projects/calls.webp", imageSize: [800, 841],
-    imageAlt: "Purple Store Call and Dispatch System: CSV upload, progress and confirmed call results",
+    image: "assets/projects/calls-thumb.webp?v=3", imageSize: [1600, 1000],
+    imageAlt: "Purple Store Call and Dispatch System: Odoo CSV upload, call progress and a confirmed call result",
     desc: "Cash-on-delivery orders need a confirmation call before dispatch. I built a small web app for it: drop in the Odoo sales-order export, it cleans the data, validates numbers, places the calls with delays and error handling, and exports a status report.",
     stack: ["Python", "Flask", "Calls API", "Render"],
     links: [["View on GitHub ↗", "https://github.com/mahnouor1/CALL-AUTOMATION"]],
@@ -326,13 +326,8 @@ function lightbox() {
   if (close) close.addEventListener("click", () => dlg.close());
 }
 
-/* ---------- Contour background: drifting map lines that bend around the cursor ---------- */
-function contour() {
-  const cv = document.getElementById("contour");
-  if (!cv || !cv.getContext) return;
-  const ctx = cv.getContext("2d");
-
-  // 3D simplex noise (Stefan Gustavson's reference version), seeded once
+/* 3D simplex noise (Stefan Gustavson's reference version), same seed every time: shared by both contour drawings */
+function makeNoise() {
   const perm = new Uint8Array(512);
   {
     const p = new Uint8Array(256).map((_, i) => i);
@@ -372,6 +367,16 @@ function contour() {
     if (tt > 0) { g = (perm[ii + 1 + perm[jj + 1 + perm[kk + 1]]] % 12) * 3; tt *= tt; n += tt * tt * (G[g] * x3 + G[g + 1] * y3 + G[g + 2] * z3); }
     return 32 * n; // about -1..1
   }
+  return noise;
+}
+
+/* ---------- Contour background: drifting map lines that bend around the cursor ---------- */
+function contour() {
+  const cv = document.getElementById("contour");
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext("2d");
+
+  const noise = makeNoise();
 
   const LEVELS = 12;
   const SCALE = 1 / 380;        // noise units per CSS px: hills a few hundred px across
@@ -887,17 +892,22 @@ function sliders() {
 }
 
 /* ---------- Booking modal ("Book a call") ----------
-   Slots are 30 minutes, 11:00 to 20:00 Pakistan time (last start 19:30), shown in the visitor's own timezone.
-   Posts JSON to /api/book (Vercel function). Without JS the buttons fall back to a mailto link. */
+   The visitor picks a timezone (defaults to their browser's). Slots are 30 minutes, 09:00 to 21:00 in THAT timezone
+   (last start 20:30), minus anything in the past and anything touching 01:00-08:00 Pakistan time (sleeping hours).
+   Keep in sync with DAY_START / DAY_END / SLEEP_* in api/book.js, which re-checks every booking.
+   Posts JSON to /api/book. Without JS the buttons fall back to a mailto link. */
 const BOOK_OWNER_TZ = "Asia/Karachi";
 const BOOK_EMAIL = "mahnouor@gmail.com";
-const BOOK_SLOTS = Array.from({ length: 18 }, (_, i) => `${String(11 + Math.floor(i / 2)).padStart(2, "0")}:${i % 2 ? "30" : "00"}`);
+const BOOK_DAY_START = 9 * 60, BOOK_DAY_END = 21 * 60;   // minutes, visitor time
+const BOOK_SLEEP = [1 * 60, 8 * 60];                      // minutes, Pakistan time
+const BOOK_MINUTES = 30;
+const BOOK_COMMON_TZ = ["America/New_York", "America/Los_Angeles", "Europe/London", "Europe/Berlin", "Asia/Dubai", "Australia/Sydney", "Asia/Karachi"];
 
 // offset of a timezone from UTC (ms) at a given instant
 function tzOffsetMs(instant, tz) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
     .formatToParts(instant).map((x) => [x.type, x.value]));
-  return Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - instant.getTime();
+  return Date.UTC(+p.year, p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - instant.getTime();
 }
 // "2026-12-05" + "16:30" in tz -> Date
 function zonedToDate(date, time, tz) {
@@ -907,23 +917,51 @@ function zonedToDate(date, time, tz) {
   t = guess - tzOffsetMs(new Date(t), tz);
   return new Date(t);
 }
+// wall-clock minutes after midnight of an instant in tz
+const minutesIn = (d, tz) => { const off = tzOffsetMs(d, tz) / 60000; return (((d.getTime() / 60000 + off) % 1440) + 1440) % 1440; };
+// "GMT-5", "GMT+5:30", "GMT"
+function gmtLabel(tz, at = new Date()) {
+  const m = Math.round(tzOffsetMs(at, tz) / 60000);
+  if (!m) return "GMT+0";
+  const a = Math.abs(m);
+  return `GMT${m < 0 ? "-" : "+"}${Math.floor(a / 60)}${a % 60 ? `:${String(a % 60).padStart(2, "0")}` : ""}`;
+}
+const tzName = (tz) => tz;
 
 function booking() {
   const dlg = document.getElementById("book");
   const form = document.getElementById("book-form");
   if (!dlg || !form || typeof dlg.showModal !== "function") return; // old browsers keep the mailto fallback
   const $ = (id) => document.getElementById(id);
-  const visitorTz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch { return "UTC"; } })();
-  const dateIn = $("bk-date"), timeIn = $("bk-time"), notes = $("bk-notes"), submit = $("book-submit"), alertBox = $("book-error");
+  const browserTz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch { return "UTC"; } })();
+  const zoneIn = $("bk-zone"), dateIn = $("bk-date"), timeIn = $("bk-time"), notes = $("bk-notes"), submit = $("book-submit"), alertBox = $("book-error");
   const formView = dlg.querySelector(".book-form-view"), done = $("book-done");
   let opener = null;
 
-  $("bk-tz").textContent = `Times shown in ${visitorTz.replace(/_/g, " ")}`;
-  const localISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  const fmtTime = (d) => new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", hour12: true, timeZone: visitorTz }).format(d);
-  const fmtDate = (d) => new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long", timeZone: visitorTz }).format(d);
-  const fmtDay = (d) => new Intl.DateTimeFormat(undefined, { weekday: "short", timeZone: visitorTz }).format(d);
-  const isSunday = (iso) => new Date(`${iso}T12:00:00Z`).getUTCDay() === 0;
+  const zone = () => zoneIn.value || browserTz;
+  const isoIn = (d, tz) => new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const fmtTime = (d, tz) => new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", hour12: true, timeZone: tz }).format(d);
+  const fmtDate = (d, tz) => new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long", timeZone: tz }).format(d);
+
+  // Timezone list: a few common ones first (the visitor's own on top), then every zone the browser knows
+  function fillZones() {
+    if (zoneIn.options.length) return;
+    let all = [];
+    try { all = Intl.supportedValuesOf("timeZone"); } catch { all = []; }
+    if (!all.length) all = BOOK_COMMON_TZ.slice();
+    const ok = (tz) => { try { new Intl.DateTimeFormat("en-US", { timeZone: tz }); return true; } catch { return false; } };
+    const common = [...new Set([browserTz, ...BOOK_COMMON_TZ])].filter(ok);
+    const now = new Date();
+    const group = (label, list) => {
+      const g = document.createElement("optgroup");
+      g.label = label;
+      list.forEach((tz) => g.appendChild(new Option(`${tzName(tz)} (${gmtLabel(tz, now)})`, tz)));
+      zoneIn.appendChild(g);
+    };
+    group("Common", common);
+    group("All time zones", all.filter((tz) => !common.includes(tz)));
+    zoneIn.value = common[0];
+  }
 
   function setErr(input, msg) {
     const e = $(`${input.id}-err`);
@@ -932,23 +970,33 @@ function booking() {
     if (msg && e) input.setAttribute("aria-errormessage", e.id);
   }
 
+  // slots for the chosen date, in the chosen timezone
+  function slotsFor(iso, tz) {
+    const now = Date.now(), out = [];
+    for (let m = BOOK_DAY_START; m + BOOK_MINUTES <= BOOK_DAY_END; m += 30) {
+      const hhmm = `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+      const at = zonedToDate(iso, hhmm, tz);
+      if (minutesIn(at, tz) !== m || isoIn(at, tz) !== iso) continue;   // skipped by a DST change
+      if (at.getTime() <= now) continue;                                 // already passed
+      const pk = minutesIn(at, BOOK_OWNER_TZ);
+      if (pk + BOOK_MINUTES > BOOK_SLEEP[0] && pk < BOOK_SLEEP[1]) continue; // my sleeping hours
+      out.push(at);
+    }
+    return out;
+  }
+
   function fillSlots() {
-    const iso = dateIn.value;
-    const prev = timeIn.value;
+    const tz = zone(), iso = dateIn.value, prev = timeIn.value;
+    dateIn.min = isoIn(new Date(), tz);
+    $("bk-tz").textContent = `Times shown in ${tzName(tz)}. Your invite will use this timezone.`;
     timeIn.innerHTML = "";
-    const add = (v, t, dis) => { const o = new Option(t, v); o.disabled = !!dis; timeIn.add(o); };
+    const add = (v, t) => timeIn.add(new Option(t, v));
     if (!iso) { add("", "Pick a date first"); return; }
-    if (isSunday(iso)) { add("", "No calls on Sundays"); return; }
-    const now = Date.now();
-    const slots = BOOK_SLOTS.map((s) => ({ s, at: zonedToDate(iso, s, BOOK_OWNER_TZ) })).filter((x) => x.at.getTime() > now);
+    const slots = iso < dateIn.min ? [] : slotsFor(iso, tz);
     if (!slots.length) { add("", "No times left on this day"); return; }
     add("", "Choose a time");
-    slots.forEach(({ s, at }) => {
-      // if the slot falls on another day where the visitor is, say which day
-      const other = new Intl.DateTimeFormat("en-CA", { timeZone: visitorTz, year: "numeric", month: "2-digit", day: "2-digit" }).format(at) !== iso;
-      add(s, `${fmtTime(at)}${other ? `, ${fmtDay(at)}` : ""} (your time)`);
-    });
-    if (slots.some((x) => x.s === prev)) timeIn.value = prev;
+    slots.forEach((at) => add(at.toISOString(), fmtTime(at, tz)));
+    if (slots.some((at) => at.toISOString() === prev)) timeIn.value = prev;
   }
 
   function validate() {
@@ -956,12 +1004,8 @@ function booking() {
     const checks = [
       [f.name, f.name.value.trim() ? "" : "Please enter your full name."],
       [f.email, !f.email.value.trim() ? "Please enter your work email." : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim()) ? "" : "That email doesn't look right."],
-      [f.whatsapp, (() => { const v = f.whatsapp.value.trim(); const digits = v.replace(/\D/g, "").length;
-        if (!v) return "Please enter your WhatsApp number.";
-        if (!v.startsWith("+")) return "Start with + and your country code, e.g. +92.";
-        if (!/^\+[\d\s\-().]+$/.test(v) || digits < 8 || digits > 15) return "Use 8 to 15 digits after the +.";
-        return ""; })()],
-      [f.date, !f.date.value ? "Please pick a date." : isSunday(f.date.value) ? "I don't take calls on Sundays. Please pick another day." : f.date.value < dateIn.min ? "Please pick today or a later date." : ""],
+      [zoneIn, zoneIn.value ? "" : "Please pick your timezone."],
+      [f.date, !f.date.value ? "Please pick a date." : f.date.value < dateIn.min ? "Please pick today or a later date." : ""],
       [f.time, !f.time.value ? "Please choose a time." : ""],
     ];
     let first = null;
@@ -972,7 +1016,7 @@ function booking() {
   function open(e) {
     if (e) e.preventDefault();
     opener = document.activeElement;
-    dateIn.min = localISO(new Date());
+    fillZones();
     fillSlots();
     formView.hidden = false; done.hidden = true; alertBox.hidden = true;
     document.documentElement.classList.add("book-open");
@@ -1000,7 +1044,8 @@ function booking() {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 
-  dateIn.addEventListener("change", () => { fillSlots(); setErr(dateIn, isSunday(dateIn.value) ? "I don't take calls on Sundays. Please pick another day." : ""); });
+  zoneIn.addEventListener("change", () => { fillSlots(); setErr(timeIn, ""); });
+  dateIn.addEventListener("change", () => { fillSlots(); setErr(dateIn, dateIn.value && dateIn.value < dateIn.min ? "Please pick today or a later date." : ""); });
   notes.addEventListener("input", () => { $("bk-count").textContent = notes.value.length; });
   form.addEventListener("input", (e) => { if (e.target.getAttribute("aria-invalid")) setErr(e.target, ""); });
 
@@ -1009,28 +1054,91 @@ function booking() {
     alertBox.hidden = true;
     const bad = validate();
     if (bad) { bad.focus(); return; }
-    const f = form.elements;
-    const payload = {
-      name: f.name.value.trim(), email: f.email.value.trim(), whatsapp: f.whatsapp.value.trim(), company: f.company.value.trim(),
-      date: f.date.value, time: f.time.value, notes: f.notes.value.trim(), website: f.website.value, timezone: visitorTz,
-    };
+    const f = form.elements, tz = zone();
+    const payload = { name: f.name.value.trim(), email: f.email.value.trim(), notes: f.notes.value.trim(), timeZone: tz, start: f.time.value, website: f.website.value };
     submit.disabled = true; submit.textContent = "Sending...";
     try {
       const r = await fetch("/api/book", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = await r.json().catch(() => ({}));
+      if (r.status === 503 && data.reason === "not_configured") throw Object.assign(new Error("off"), { off: true });
       if (!r.ok || !data.ok) throw Object.assign(new Error("failed"), { message400: r.status === 400 || r.status === 429 ? data.error : "" });
-      const at = zonedToDate(payload.date, payload.time, BOOK_OWNER_TZ);
-      $("book-done-text").textContent = `I've sent a Google Meet invite to ${payload.email}. See you on ${fmtDate(at)} at ${fmtTime(at)} (your time).`;
+      const at = new Date(payload.start);
+      $("book-done-text").textContent = `Booked for ${fmtDate(at, tz)}, ${fmtTime(at, tz)} (${tzName(tz)}). The Google Meet link is in your email.`;
       formView.hidden = true; done.hidden = false;
       $("book-done-title").focus();
-      form.reset(); $("bk-count").textContent = "0"; fillSlots();
+      form.reset(); zoneIn.value = tz; $("bk-count").textContent = "0"; fillSlots();
     } catch (err) {
-      alertBox.innerHTML = `${err.message400 ? `${esc(err.message400)} ` : ""}Something went wrong. Email me directly at <a href="mailto:${BOOK_EMAIL}">${BOOK_EMAIL}</a>.`;
+      const mail = `<a href="mailto:${BOOK_EMAIL}">${BOOK_EMAIL}</a>`;
+      alertBox.innerHTML = err.off
+        ? `Booking isn't switched on yet. Email me at ${mail} and I'll send a Meet link.`
+        : `${err.message400 ? `${esc(err.message400)} ` : ""}Something went wrong. Email me directly at ${mail}.`;
       alertBox.hidden = false;
+      alertBox.scrollIntoView({ block: "nearest" });
     } finally {
       submit.disabled = false; submit.textContent = "Request call";
     }
   });
+}
+
+/* ---------- Footer: static dark contour lines + MAHNOOR sized to the full viewport width ---------- */
+function footerArt() {
+  const foot = document.getElementById("contact");
+  const cv = document.getElementById("sf-contour");
+  const mark = document.getElementById("sf-mark"), word = document.getElementById("sf-mark-word");
+  if (!foot) return;
+
+  // wordmark: measure at 100px and scale so the word spans the viewport edge to edge
+  function fitMark() {
+    if (!mark || !word) return;
+    mark.style.fontSize = "100px";
+    const w = word.getBoundingClientRect().width;
+    const vw = document.documentElement.clientWidth;
+    if (w > 0) mark.style.fontSize = `${(100 * vw / w).toFixed(2)}px`;
+  }
+
+  const noise = cv && cv.getContext ? makeNoise() : null;
+  const ctx = noise && cv.getContext("2d");
+  const CASES = [[], [3, 2], [2, 1], [3, 1], [0, 1], [0, 1, 3, 2], [0, 2], [0, 3], [0, 3], [0, 2], [0, 3, 1, 2], [0, 1], [3, 1], [1, 2], [3, 2], []];
+  const LEVELS = 12, SCALE = 1 / 380, LO = -0.75, STEP = 1.5 / (LEVELS - 1), CELL = 14;
+  function drawLines() {
+    if (!ctx) return;
+    const W = foot.clientWidth, H = foot.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    const cols = Math.ceil(W / CELL) + 1, rows = Math.ceil(H / CELL) + 1, f = new Float32Array(cols * rows);
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) f[j * cols + i] = noise(i * CELL * SCALE + 7.3, j * CELL * SCALE + 3.1, 0.4);
+    const path = new Path2D();
+    for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
+      const k = j * cols + i, va = f[k], vb = f[k + 1], vc = f[k + cols + 1], vd = f[k + cols];
+      let l0 = Math.max(0, Math.ceil((Math.min(va, vb, vc, vd) - LO) / STEP)), l1 = Math.min(LEVELS - 1, Math.floor((Math.max(va, vb, vc, vd) - LO) / STEP));
+      const x = i * CELL, y = j * CELL;
+      for (let l = l0; l <= l1; l++) {
+        const L = LO + l * STEP, segs = CASES[(va > L ? 8 : 0) | (vb > L ? 4 : 0) | (vc > L ? 2 : 0) | (vd > L ? 1 : 0)];
+        for (let s = 0; s < segs.length; s += 2) for (let e = 0; e < 2; e++) {
+          const edge = segs[s + e];
+          let px, py;
+          if (edge === 0) { px = x + CELL * (L - va) / (vb - va); py = y; }
+          else if (edge === 1) { px = x + CELL; py = y + CELL * (L - vb) / (vc - vb); }
+          else if (edge === 2) { px = x + CELL * (L - vd) / (vc - vd); py = y + CELL; }
+          else { px = x; py = y + CELL * (L - va) / (vd - va); }
+          if (e === 0) path.moveTo(px, py); else path.lineTo(px, py);
+        }
+      }
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = "#262624"; ctx.lineWidth = 1;
+    ctx.stroke(path);
+  }
+
+  let lastW = 0, lastH = 0, rt = 0;
+  const update = () => {
+    fitMark();
+    const W = foot.clientWidth, H = foot.clientHeight;
+    if (W !== lastW || H !== lastH) { lastW = W; lastH = H; drawLines(); }
+  };
+  update();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(update);
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(update, 120); });
 }
 
 /* ---------- Fade sections up once ---------- */
@@ -1044,6 +1152,7 @@ function reveal() {
 }
 
 contour();
+footerArt();
 portraitFallback();
 protectPhotos();
 booking();

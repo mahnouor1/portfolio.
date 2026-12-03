@@ -580,40 +580,41 @@ a.badge:hover, button.badge:hover { transform: translate(-2px, -2px) rotate(-1de
 .tools span { font: 600 12px var(--mono); border: 1.5px solid var(--ink); padding: 4px 8px; background: var(--bg); }
 #stack { scroll-margin-top: 16px; }
 
-/* ---------- Footer: contact band, links, wordmark ---------- */
-.sf { padding: 72px 0 40px; border-top: 2px solid var(--ink); }
-.sf-card { max-width: 1200px; margin: 0 auto; border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: transparent; overflow: hidden; container-type: inline-size; }
-.sf-label { display: block; font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin-bottom: 10px; }
-.sf-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px 40px; flex-wrap: wrap; padding: 32px 32px 28px; background: var(--card); }
-.sf-email { position: relative; display: inline-block; font: 600 40px/1.15 var(--grotesk); letter-spacing: -1px; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
-/* yellow underline slides in from the left */
-.sf-email::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 5px; background: var(--yellow); transform: scaleX(0); transform-origin: 0 50%; transition: transform .2s ease; }
-.sf-email:hover::after, .sf-email:focus-visible::after { transform: scaleX(1); }
-.sf-book { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+/* ---------- Footer: dark, full bleed, contour lines, edge-to-edge wordmark ---------- */
+.sf { position: relative; overflow: hidden; background: #0E0E0E; color: #F3F1EA; padding: 72px 0 0; }
+.sf-contour { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sf-in { position: relative; max-width: 1280px; margin: 0 auto; padding: 0 64px; }
+.sf-label { display: block; font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: 1px; color: #8D8B84; margin-bottom: 18px; }
+.sf-email { display: inline-block; max-width: 100%; font: 700 clamp(32px, 6.4vw, 104px)/1 var(--grotesk); letter-spacing: -.045em; color: #F3F1EA; text-decoration: none; overflow-wrap: anywhere; transition: color .15s; }
+.sf-email:hover, .sf-email:focus-visible { color: var(--yellow); }
+.sf-cta { display: inline-flex; align-items: center; gap: 8px; margin-top: 36px; padding: 18px 28px; border-radius: 0; background: var(--yellow); color: #000; font: 700 15px/1 var(--mono); text-transform: uppercase; letter-spacing: .5px; text-decoration: none; transition: transform .15s ease; }
+.sf-cta:hover { transform: translateY(-2px); }
+.sf-cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px; margin-top: 72px; padding-top: 48px; border-top: 1px solid #2A2A28; }
+.sf-who { display: flex; flex-direction: column; gap: 6px; }
+.sf-who b { font: 600 32px/1.1 var(--grotesk); letter-spacing: -.5px; color: #F3F1EA; margin-bottom: 8px; }
+.sf-who span { font-size: 15px; color: #8D8B84; }
+.sf-nav ul { display: grid; gap: 10px; justify-items: start; }
+.sf-nav a { font: 600 14px var(--mono); text-transform: uppercase; letter-spacing: .5px; color: #F3F1EA; text-decoration: none; transition: color .15s; }
+.sf-nav a:hover { color: var(--yellow); }
+.sf-icons { display: flex; flex-wrap: wrap; gap: 12px; }
+.sf-icons a { display: grid; place-items: center; width: 64px; height: 64px; border: 1px solid #3A3936; color: #F3F1EA; transition: color .15s, border-color .15s; }
+.sf-icons a:hover { color: var(--yellow); border-color: var(--yellow); }
+.sf-icons svg { width: 22px; height: 22px; }
+.sf a:focus-visible { outline: 2px solid var(--yellow); outline-offset: 4px; }
+.sf-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 72px; padding-bottom: 20px; font-size: 13px; color: #8D8B84; }
+.sf-bottom a { color: #8D8B84; text-decoration: none; transition: color .15s; }
+.sf-bottom a:hover { color: var(--yellow); }
+/* MAHNOOR across the full viewport width; main.js sizes it to fit exactly, 23vw is the no-JS fallback.
+   The box is shorter than the letters so the page edge crops the bottom slightly. */
+.sf-mark { position: relative; width: 100%; overflow: hidden; font-size: 23vw; height: .64em; line-height: .8; color: var(--yellow); }
+.sf-mark span { display: block; width: max-content; font: italic 900 1em/.8 var(--display); text-transform: uppercase; letter-spacing: -.02em; white-space: nowrap; }
+
+/* buttons in the booking modal */
 .sf-btn { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; font: 700 16px var(--sans); background: var(--yellow); color: var(--ink); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); cursor: pointer; text-decoration: none; transition: transform .12s, box-shadow .12s; }
 .sf-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
 .sf-btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
 .sf-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .sf-btn[disabled] { opacity: .65; cursor: progress; transform: none; box-shadow: 4px 4px 0 var(--ink); }
-.sf-note { font-size: 13px; color: var(--muted); }
-.sf-mid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 28px; padding: 28px 32px 32px; border-top: 1px solid var(--ink); background: var(--card); }
-.sf-who { display: flex; flex-direction: column; gap: 4px; }
-.sf-who b { font-size: 18px; }
-.sf-who span { color: #333; font-size: 15px; }
-.sf-who .mono { color: var(--muted); font-size: 12px; margin-top: 4px; }
-.sf-nav ul { display: grid; gap: 6px; justify-items: start; }
-.sf-nav a { color: var(--ink); text-decoration: none; font-weight: 600; border-bottom: 1.5px solid transparent; transition: border-color .15s; }
-.sf-nav a:hover { border-bottom-color: var(--ink); }
-.sf-icons { display: flex; flex-wrap: wrap; gap: 12px; }
-.sf-icons a { display: grid; place-items: center; width: 40px; height: 40px; background: #fff; color: var(--ink); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); transition: background-color .15s, transform .12s, box-shadow .12s; }
-.sf-icons a:hover { background: var(--yellow); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
-.sf-icons a:focus-visible, .sf-nav a:focus-visible, .sf-email:focus-visible, .sf-bottom a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-.sf-icons svg { width: 18px; height: 18px; }
-/* huge wordmark over the contour background, cropped at the bottom edge */
-.sf-mark { border-top: 2px solid var(--ink); height: 13.4cqw; overflow: hidden; display: flex; justify-content: center; }
-.sf-mark span { display: block; font: italic 900 17.4cqw/1 var(--display); text-transform: uppercase; letter-spacing: -.04em; color: var(--ink); white-space: nowrap; margin-top: -.6cqw; padding-right: .04em; }
-.sf-bottom { display: flex; justify-content: space-between; gap: 12px; padding: 12px 20px; border-top: 2px solid var(--ink); background: var(--card); font-size: 12px; }
-.sf-bottom a { color: var(--ink); }
 #track-record, #badges, #clients, #work, #contact { scroll-margin-top: 16px; }
 
 /* ---------- Booking modal ---------- */
@@ -702,7 +703,6 @@ html.book-open { overflow: hidden; }
   .rv-meta .bar { display: none; }
   .list { padding: 22px 18px; }
   .row { grid-template-columns: 1fr; gap: 2px; }
-  .sf { padding: 48px 0 28px; }
   .badge img { height: 64px; }
   .badges { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 
@@ -734,9 +734,10 @@ html.book-open { overflow: hidden; }
   .tr-row { grid-template-columns: 1fr; }
   .tr-date, .tr-row:first-child > .tr-date { grid-column: 1; grid-row: 2; text-align: left; padding-top: 2px; }
   .tr-desc { grid-row: 3; }
-  .sf-top { padding: 24px 20px; }
-  .sf-email { font-size: 24px; letter-spacing: -.3px; }
-  .sf-mid { grid-template-columns: 1fr; gap: 24px; padding: 24px 20px; }
+  .sf { padding-top: 48px; }
+  .sf-in { padding: 0 24px; }
+  .sf-cols { grid-template-columns: 1fr; gap: 36px; margin-top: 48px; padding-top: 36px; }
+  .sf-bottom { margin-top: 48px; }
   .book-card { padding: 22px 18px 20px; }
   .bf-row { grid-template-columns: 1fr; }
   .book h2 { font-size: 24px; }
