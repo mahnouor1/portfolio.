@@ -692,12 +692,17 @@ html.book-open { overflow: hidden; }
   .links a:not(.btn-cv) { display: none; }
   .hero { padding: 20px 0 32px; }
   .hero-grid { grid-template-columns: 1fr; grid-template-areas: "photo" "text" "stats"; row-gap: 22px; }
-  .portrait { width: 260px; margin: 40px 0 0 8px; justify-self: start; }
+  /* phones: a 220px centred circle; photo clipped to it, yellow outline + black ring concentric, nothing breaking out */
+  .portrait { width: 220px; margin: 10px 0 -6px; justify-self: center; }
+  .portrait .disc { box-shadow: 0 0 0 4px var(--yellow), 0 12px 24px rgba(17, 17, 17, .14); }
+  .portrait .ring { inset: -9px; transform: none; animation-name: fade; }
+  .portrait .person { height: 100%; border-radius: 50%; overflow: hidden; clip-path: circle(50%); }
+  .portrait .person-img { width: 118%; filter: none; background-image: url("assets/mahnoor-cutout-440.webp"); }
   .tag { font-size: 11px; padding: 4px 8px; }
   .wm { font-size: 44px; padding-left: .28em; }
   .wm-corner { width: .4em; height: .4em; margin: -.2em 0 0 -.2em; }
   .wm-corner::before, .wm-corner::after { width: 7px; margin-left: -3.5px; }
-  .tag-role { top: 46%; left: -8%; }
+  .tag-role { top: auto; bottom: 2%; left: -14%; font-size: 9.5px; padding: 3px 7px; box-shadow: 2px 2px 0 var(--yellow); }
   .reach { gap: 10px; }
   .reach a { flex: 1 1 calc(50% - 10px); justify-content: center; }
   .stats { grid-template-columns: 1fr 1fr; }

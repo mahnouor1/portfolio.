@@ -20,9 +20,11 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>●</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,800;1,900&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
-<link rel="preload" as="image" href="assets/mahnoor-cutout.webp" type="image/webp" fetchpriority="high">
-<link rel="preload" as="image" href="public/videos/skimmy-outbound-crm-demo-poster.webp" type="image/webp" media="(min-width: 768px) and (min-height: 860px)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,900&family=Instrument+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<!-- hero photo (a CSS background): phones get the 440px file, larger screens the 1000px one -->
+<link rel="preload" as="image" href="assets/mahnoor-cutout-440.webp" type="image/webp" fetchpriority="high" media="(max-width: 767px)">
+<link rel="preload" as="image" href="assets/mahnoor-cutout.webp" type="image/webp" fetchpriority="high" media="(min-width: 768px)">
+<link rel="preload" as="image" href="public/videos/skimmy-outbound-crm-demo-poster-960.webp" type="image/webp" media="(min-width: 768px) and (min-height: 860px)">
 <link rel="stylesheet" href="styles.css">
 <script>document.documentElement.classList.add('js')</script>
 <script src="main.js" defer></script>
@@ -250,14 +252,14 @@
           <p>5-Day AI Agents Intensive Course with Google</p>
           <span class="src mono">Kaggle x Google<span class="src-date">Dec 18, 2025</span></span>
         </a>
-        <button type="button" class="badge zoom" data-src="assets/badges/kaggle-gen-ai-certificate.png" data-alt="Kaggle x Google 5-Day Gen AI Intensive Course certificate of completion">
-          <img src="assets/badges/kaggle-gen-ai-intensive.png" width="512" height="512" alt="Kaggle and Google Gen AI Intensive badge" loading="lazy" decoding="async">
+        <button type="button" class="badge zoom" data-src="assets/badges/kaggle-gen-ai-certificate.webp" data-alt="Kaggle x Google 5-Day Gen AI Intensive Course certificate of completion">
+          <img src="assets/badges/kaggle-gen-ai-intensive.webp" width="192" height="192" alt="Kaggle and Google Gen AI Intensive badge" loading="lazy" decoding="async">
           <b>Gen AI Intensive</b><span class="tier cert">Certificate</span>
           <p>Completed the 5-Day Gen AI Intensive Course with Google</p>
           <span class="src mono">Kaggle x Google<span class="src-date">Apr 22, 2025</span></span>
         </button>
-        <button type="button" class="badge zoom" data-src="assets/badges/kaggle-python-coder-certificate.png" data-alt="Kaggle Python Coder badge certificate, November 13, 2024">
-          <img src="assets/badges/kaggle-python-coder.png" width="512" height="512" alt="Kaggle Python Coder badge" loading="lazy" decoding="async">
+        <button type="button" class="badge zoom" data-src="assets/badges/kaggle-python-coder-certificate.webp" data-alt="Kaggle Python Coder badge certificate, November 13, 2024">
+          <img src="assets/badges/kaggle-python-coder.webp" width="192" height="192" alt="Kaggle Python Coder badge" loading="lazy" decoding="async">
           <b>Python Coder</b><span class="tier cert">Certificate</span>
           <p>Earned the Python Coder badge on Kaggle</p>
           <span class="src mono">Kaggle<span class="src-date">Nov 13, 2024</span></span>

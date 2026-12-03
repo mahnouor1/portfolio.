@@ -7,18 +7,18 @@
    short: first name on the tile caption · hl: phrase of the quote shown in a yellow chip
    tile: optional sharper file in assets/feedback/ used for the reaction tile */
 const FEEDBACK = [
-  { file: "deepgram-post-linkedin.png", short: "Deepgram", name: "Deepgram × Skimmy AI", role: "My LinkedIn post", platform: "LinkedIn", quote: "Deepgram reached out to us on LinkedIn after seeing what we're building with Skimmy, our voice AI receptionist for small businesses. Next step: their Startup Program.", hl: "Deepgram reached out", highlight: true },
-  { file: "mohammad-sear-linkedin.png", short: "Mohammad", name: "Mohammad J Sear", role: "Founder & CEO, Simpli Human", platform: "LinkedIn", quote: "Building agentic voice workflows with Skimmy AI requires exactly that mindset, refusing to settle for demo vanity and focusing ruthlessly on customer utility.", hl: "focusing ruthlessly on customer utility" },
-  { file: "manepalli-linkedin.png", short: "Manepalli", name: "Manepalli Satyanarayana", role: "AI & Automation Developer · CrewAI & LiteLLM", platform: "LinkedIn", quote: "Anyone can demo a happy-path AI agent, but sharing the real architectural trade-offs, latency bottlenecks, and what actually breaks in production is what helps engineers build reliable systems.", hl: "what actually breaks in production" },
-  { file: "umar-bin-azam-linkedin.png", short: "Umar", name: "Umar Bin Azam", role: "Workflow Automation Engineer · n8n, Make.com, Zapier", platform: "LinkedIn", quote: "Load-testing parallel workers against a live database before sending a single outreach email is the right call.", hl: "the right call" },
-  { file: "ricard-vidal-x.png", short: "Ricard", name: "Ricard Vidal Batiste", role: "@mobilereality", platform: "X", quote: "Good call testing that before sending. A double send to the same lead burns a domain and a prospect at once.", hl: "Good call testing that before sending" },
-  { file: "pasky-x.png", tile: "pasky-x-crm.png", short: "Pasky", name: "Pasky The Software Engineer", role: "@pasky_u", platform: "X", quote: "Dogfooding your own CRM for live outbound is peak builder energy.", hl: "peak builder energy" },
-  { file: "mitansh-x.png", short: "Mitansh", name: "Mitansh", role: "@mitansh_j07", platform: "X", quote: "Plugging an AI agent straight into the lead engine is a smart upgrade.", hl: "smart upgrade" },
-  { file: "zeeshan-sohail-linkedin.png", short: "Zeeshan", name: "Muhammad Zeeshan Sohail", role: "AI Consultant · Business Process Automation", platform: "LinkedIn", quote: "Great working, Mahnoor. Does Skimmy AI support local languages like Urdu too?", hl: "Great working" },
-  { file: "tabban-ghani-linkedin.png", short: "Tabban", name: "Tabban Ghani", role: "Software Engineer · NestJS, Node.js, TypeScript", platform: "LinkedIn", quote: "Would love to learn from you.", hl: "love to learn from you" },
-  { file: "vinay-sharma-x.png", short: "Vinay", name: "Vinay Sharma", role: "@Vinaysharmax", platform: "X", quote: "Cool video.", hl: "Cool video" },
-  { file: "looks-cool-linkedin.png", short: "AI Engineer", name: "AI Engineer, FAST NUCES", role: "LinkedIn comment", platform: "LinkedIn", quote: "Looks cool! Will you post a demo?", hl: "Will you post a demo?" },
-  { file: "atiq-umer-linkedin.png", tile: "atiq-linkedin.png", short: "Atiq", name: "Atiq Umer", role: "LinkedIn connection", platform: "LinkedIn", quote: "Thank you so much Mahnoor, happy to have such helpful connections.", hl: "helpful connections" },
+  { file: "deepgram-post-linkedin.webp", size: [661, 625], short: "Deepgram", name: "Deepgram × Skimmy AI", role: "My LinkedIn post", platform: "LinkedIn", quote: "Deepgram reached out to us on LinkedIn after seeing what we're building with Skimmy, our voice AI receptionist for small businesses. Next step: their Startup Program.", hl: "Deepgram reached out", highlight: true },
+  { file: "mohammad-sear-linkedin.webp", size: [836, 573], short: "Mohammad", name: "Mohammad J Sear", role: "Founder & CEO, Simpli Human", platform: "LinkedIn", quote: "Building agentic voice workflows with Skimmy AI requires exactly that mindset, refusing to settle for demo vanity and focusing ruthlessly on customer utility.", hl: "focusing ruthlessly on customer utility" },
+  { file: "manepalli-linkedin.webp", size: [1018, 521], short: "Manepalli", name: "Manepalli Satyanarayana", role: "AI & Automation Developer · CrewAI & LiteLLM", platform: "LinkedIn", quote: "Anyone can demo a happy-path AI agent, but sharing the real architectural trade-offs, latency bottlenecks, and what actually breaks in production is what helps engineers build reliable systems.", hl: "what actually breaks in production" },
+  { file: "umar-bin-azam-linkedin.webp", size: [1048, 320], short: "Umar", name: "Umar Bin Azam", role: "Workflow Automation Engineer · n8n, Make.com, Zapier", platform: "LinkedIn", quote: "Load-testing parallel workers against a live database before sending a single outreach email is the right call.", hl: "the right call" },
+  { file: "ricard-vidal-x.webp", size: [1080, 320], short: "Ricard", name: "Ricard Vidal Batiste", role: "@mobilereality", platform: "X", quote: "Good call testing that before sending. A double send to the same lead burns a domain and a prospect at once.", hl: "Good call testing that before sending" },
+  { file: "pasky-x.webp", size: [1080, 258], tile: "pasky-x-crm.webp", tileSize: [954, 228], short: "Pasky", name: "Pasky The Software Engineer", role: "@pasky_u", platform: "X", quote: "Dogfooding your own CRM for live outbound is peak builder energy.", hl: "peak builder energy" },
+  { file: "mitansh-x.webp", size: [1080, 172], short: "Mitansh", name: "Mitansh", role: "@mitansh_j07", platform: "X", quote: "Plugging an AI agent straight into the lead engine is a smart upgrade.", hl: "smart upgrade" },
+  { file: "zeeshan-sohail-linkedin.webp", size: [1080, 293], short: "Zeeshan", name: "Muhammad Zeeshan Sohail", role: "AI Consultant · Business Process Automation", platform: "LinkedIn", quote: "Great working, Mahnoor. Does Skimmy AI support local languages like Urdu too?", hl: "Great working" },
+  { file: "tabban-ghani-linkedin.webp", size: [1059, 190], short: "Tabban", name: "Tabban Ghani", role: "Software Engineer · NestJS, Node.js, TypeScript", platform: "LinkedIn", quote: "Would love to learn from you.", hl: "love to learn from you" },
+  { file: "vinay-sharma-x.webp", size: [1080, 233], short: "Vinay", name: "Vinay Sharma", role: "@Vinaysharmax", platform: "X", quote: "Cool video.", hl: "Cool video" },
+  { file: "looks-cool-linkedin.webp", size: [1080, 231], short: "AI Engineer", name: "AI Engineer, FAST NUCES", role: "LinkedIn comment", platform: "LinkedIn", quote: "Looks cool! Will you post a demo?", hl: "Will you post a demo?" },
+  { file: "atiq-umer-linkedin.webp", size: [965, 260], tile: "atiq-linkedin.webp", tileSize: [810, 244], short: "Atiq", name: "Atiq Umer", role: "LinkedIn connection", platform: "LinkedIn", quote: "Thank you so much Mahnoor, happy to have such helpful connections.", hl: "helpful connections" },
 ];
 
 /*
@@ -217,14 +217,18 @@ function shotKind([w, h]) {
 // the one grey line under the title: the metric if there is one, otherwise the first sentence of the description
 const summary = (p) => p.proof || (p.desc.match(/^.*?[.!?](\s|$)/) || [p.desc])[0].trim();
 
+// card-sized copies made next to the originals: posters at 960px wide, 1600px screenshots at 800px
+const cardPoster = (src) => src.replace(/-poster\.webp$/, "-poster-960.webp");
+const smallShot = (src) => src.replace(/\.webp(\?.*)?$/, "-800.webp$1");
+
 function shotHTML(p, eager) {
   if (p.demo) {
     const v = p.demo, [w, h] = v.size || [1920, 1080];
     return `<figure class="demo-video" itemscope itemtype="https://schema.org/VideoObject">
-      <video class="demo-video__player" muted loop playsinline preload="none" poster="${esc(v.poster)}" width="${w}" height="${h}" aria-label="${esc(v.label)}" data-autoplay-lazy>
+      <video class="demo-video__player" muted loop playsinline preload="none" ${eager ? "poster" : "data-poster"}="${esc(cardPoster(v.poster))}" width="${w}" height="${h}" aria-label="${esc(v.label)}" data-autoplay-lazy>
         <source data-src="${esc(v.webm)}" type="video/webm">
         <source data-src="${esc(v.mp4)}" type="video/mp4">
-        <track kind="captions" src="${esc(v.captions)}" srclang="en" label="English" default>
+        <track kind="captions" data-src="${esc(v.captions)}" srclang="en" label="English" default>
       </video>
       <button class="demo-video__sound" type="button" aria-label="Play with sound">▶ Play with sound</button>
     </figure>`;
@@ -235,7 +239,7 @@ function shotHTML(p, eager) {
   const size = p.imageSize || [800, 500];
   const kind = shotKind(size);
   return `<button type="button" class="pc-shot zoom ${kind}" data-src="${esc(p.image)}" data-alt="${esc(p.imageAlt)}" aria-label="Open full-size image: ${esc(p.imageAlt)}">
-      <img src="${esc(p.image)}" width="${size[0]}" height="${size[1]}" alt="${esc(p.imageAlt)}" ${eager ? "" : 'loading="lazy"'} decoding="async">
+      <img src="${esc(size[0] >= 1600 ? smallShot(p.image) : p.image)}"${size[0] >= 1600 ? ` srcset="${esc(smallShot(p.image))} 800w, ${esc(p.image)} ${size[0]}w" sizes="(max-width: 767px) 92vw, 560px"` : ""} width="${size[0]}" height="${size[1]}" alt="${esc(p.imageAlt)}" ${eager ? "" : 'loading="lazy"'} decoding="async">
     </button>${kind === "tall" ? '<span class="pc-hint" aria-hidden="true">Hover to scroll ↓</span>' : ""}`;
 }
 
@@ -295,7 +299,7 @@ function demoVideos() {
     const load = () => {
       if (loaded) return;
       loaded = true;
-      video.querySelectorAll("source[data-src]").forEach((s) => { s.src = s.dataset.src; });
+      video.querySelectorAll("source[data-src], track[data-src]").forEach((s) => { s.src = s.dataset.src; });
       video.load();
     };
     const play = () => { const r = video.play(); if (r) r.catch(() => {}); };
@@ -319,11 +323,23 @@ function demoVideos() {
     video.addEventListener("click", toggle);
     ["play", "pause", "volumechange"].forEach((e) => video.addEventListener(e, setBtn));
     hideTrack();
-    if (!("IntersectionObserver" in window)) { load(); if (!reduceMotion) play(); return; }
-    new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (e.isIntersecting) { if (!reduceMotion) { load(); play(); } }
-      else if (!video.paused) video.pause();
-    }), { rootMargin: "200px 0px" }).observe(video);
+    // off-screen cards get their poster a screen early, not on page load
+    if (video.dataset.poster) {
+      if (!("IntersectionObserver" in window)) video.poster = video.dataset.poster;
+      else new IntersectionObserver((entries, o) => {
+        if (entries[0].isIntersecting) { video.poster = video.dataset.poster; o.disconnect(); }
+      }, { rootMargin: "800px 0px" }).observe(video);
+    }
+    // never during page load: start watching once the page has finished loading
+    const watch = () => {
+      if (!("IntersectionObserver" in window)) { load(); if (!reduceMotion) play(); return; }
+      new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { if (!reduceMotion) { load(); play(); } }
+        else if (!video.paused) video.pause();
+      }), { rootMargin: "200px 0px" }).observe(video);
+    };
+    if (document.readyState === "complete") watch();
+    else window.addEventListener("load", watch, { once: true });
   });
 }
 
@@ -651,7 +667,9 @@ function portraitFallback() {
   if (!fig) return;
   const probe = new Image();
   probe.addEventListener("error", () => fig.classList.add("no-cutout"), { once: true });
-  probe.src = document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp") ? "assets/mahnoor-cutout.webp" : "assets/mahnoor-cutout.png";
+  probe.src = document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp")
+    ? (matchMedia("(max-width: 767px)").matches ? "assets/mahnoor-cutout-440.webp" : "assets/mahnoor-cutout.webp")
+    : "assets/mahnoor-cutout.png";
 }
 
 // Photos and videos of me: no right-click menu, no drag (on those elements only, not the page)
@@ -787,7 +805,7 @@ function feedbackPanel() {
     <div class="fbp-col fbp-post">
       <span class="fbp-step">01 / Post</span>
       <button type="button" class="fbp-frame zoom" aria-label="Open the full screenshot">
-        ${FEEDBACK.map((f, i) => `<img src="${esc(src(f))}" alt="" loading="lazy" decoding="async" data-i="${i}">`).join("")}
+        ${FEEDBACK.map((f, i) => `<img src="${esc(src(f))}" width="${f.size[0]}" height="${f.size[1]}" alt="" loading="lazy" decoding="async" data-i="${i}">`).join("")}
         <span class="fbp-pos" aria-hidden="true"></span>
       </button>
       <div class="fbp-bar" aria-hidden="true"><i></i></div>
@@ -796,7 +814,7 @@ function feedbackPanel() {
       <span class="fbp-step">02 / Reactions</span>
       <div class="fbp-tiles" role="group" aria-label="Choose a comment">
         ${FEEDBACK.map((f, i) => `<button type="button" class="fbp-tile" data-i="${i}" aria-label="${esc(f.name)}, ${esc(f.platform)}">
-          <span class="fbp-thumb"><img src="${esc(f.tile ? `assets/feedback/${f.tile}` : src(f))}" alt="" loading="lazy" decoding="async"></span>
+          <span class="fbp-thumb"><img src="${esc(f.tile ? `assets/feedback/${f.tile}` : src(f))}" width="${(f.tileSize || f.size)[0]}" height="${(f.tileSize || f.size)[1]}" alt="" loading="lazy" decoding="async"></span>
           <span class="fbp-cap">${esc(f.short)} · ${esc(f.platform)}</span>
         </button>`).join("")}
       </div>
