@@ -3,11 +3,23 @@
 The "Book a call" buttons open a form on the site. When someone sends it, the serverless function
 `api/book.js` (runs on Vercel):
 
-1. creates an event in your Google Calendar with a Google Meet link and invites the visitor,
-2. emails you the request (with a WhatsApp link to the visitor),
-3. emails the visitor a confirmation with the Meet link.
+1. creates an event in your Google Calendar with a Google Meet link, in the visitor's timezone, and invites the visitor,
+2. emails you the booking (their time and Pakistan time, e.g. `Thu 5 Dec, 10:00 AM New York (8:00 PM Karachi)`),
+3. emails the visitor a confirmation with the Meet link, in their own timezone.
 
-It needs 8 settings (environment variables). Their names are in `.env.example`.
+The form asks for: full name, work email, timezone, date, time, and "What do you want to build?" (optional).
+
+It uses up to 8 settings (environment variables). Their names are in `.env.example`.
+
+**Email-only mode (no Google Calendar):** only `GMAIL_USER`, `GMAIL_APP_PASSWORD` and `OWNER_EMAIL`
+are required (`OWNER_TIMEZONE` defaults to `Asia/Karachi`). If the three `GOOGLE_*` keys are missing, no
+calendar event is made: you get an email with the booking (their time and your Karachi time), the visitor gets
+a confirmation saying you'll send the Meet link shortly, and the site says the same. Add the Calendar keys
+later (steps B and C) to switch on automatic Meet links.
+
+Until the three Gmail settings are set, the function answers
+`503 { ok: false, reason: "not_configured" }` and the form says
+"Booking isn't switched on yet. Email me at … and I'll send a Meet link."
 **Never put the real values in any file that gets committed.** They only go into Vercel
 (and optionally `.env.local` on your own computer, which git ignores).
 
@@ -43,6 +55,12 @@ It needs 8 settings (environment variables). Their names are in `.env.example`.
 
 ## C. Refresh token (5 min)
 
+**Easiest:** add `http://localhost:5174/oauth2callback` as an Authorized redirect URI on the OAuth client,
+put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local`, then run `npm run google-auth`.
+It opens the Google login and writes `GOOGLE_REFRESH_TOKEN` straight into `.env.local` (never printed).
+Then copy that value into Vercel. The OAuth Playground steps below also work.
+
+
 1. Open **developers.google.com/oauthplayground**.
 2. Click the gear (top right) → tick **Use your own OAuth credentials** → paste the Client ID and Client secret.
 3. In the left box, type `https://www.googleapis.com/auth/calendar.events` → **Authorize APIs** → sign in with your Gmail → **Allow**
@@ -55,18 +73,23 @@ It needs 8 settings (environment variables). Their names are in `.env.example`.
 2. Add each of the 8 names from `.env.example` with its value (Environments: **Production** + **Preview**) → **Save**.
 3. Redeploy once (**Deployments** → latest → **⋯** → **Redeploy**) so the function sees them.
 
-## E. Test locally (optional)
+## E. Test locally with `npm run dev`
 
-1. Copy `.env.example` to `.env.local` and fill the values (this file is never committed).
-2. Run `npx vercel dev`, open the local URL, book a test call, check that both emails arrive and a Meet event appears in your Google Calendar.
+1. Run `npm install` once, then `npm run dev` and open http://localhost:3000.
+   `dev-server.mjs` serves the site and runs `/api/book` the same way Vercel does.
+2. Without `.env.local`, submitting the form shows "Booking isn't switched on yet" (that's expected).
+3. To test real bookings: copy `.env.example` to `.env.local`, fill the values (this file is never committed),
+   restart `npm run dev`, book a test call, and check that both emails arrive and a Meet event appears in your Google Calendar.
 
 ---
 
 ### Notes
 
-- Call times: 30-minute slots from 11:00 to 20:00 Pakistan time (last start 19:30), Monday to Saturday.
-  The form shows them in the visitor's own timezone. To change them, edit `BOOK_SLOTS` in `main.js`
-  **and** `SLOTS` in `api/book.js` (they must match).
+- Call times: the visitor picks a timezone (defaults to their browser's). Slots are every 30 minutes from
+  09:00 to 21:00 in that timezone (last start 20:30), any day, minus slots in the past and slots that touch
+  01:00-08:00 Pakistan time. The server re-checks all of this. To change the hours, edit
+  `BOOK_DAY_START` / `BOOK_DAY_END` / `BOOK_SLEEP` in `main.js` **and** `DAY_START` / `DAY_END` / `SLEEP_*`
+  in `api/book.js` (they must match).
 - Limits: 5 requests per IP per hour; a hidden "website" field silently drops bots.
 - If something fails, the visitor sees "Something went wrong. Email me directly at …" and the details
   are in Vercel → your project → **Logs** (lines starting with `[book]`).

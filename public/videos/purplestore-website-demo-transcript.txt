@@ -1,0 +1,1 @@
+This is PurpleStore, my own modest fashion brand, built on Odoo. Custom collections, deal boxes, and filters by colour and fabric. Clear product pages, and add to cart suggests matching hijab pins. Checkout handles cash on delivery and courier advances. Order confirmed in seconds.

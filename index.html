@@ -20,9 +20,11 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>●</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,800;1,900&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
-<link rel="preload" as="image" href="assets/mahnoor-cutout.webp" type="image/webp" fetchpriority="high">
-<link rel="preload" as="image" href="public/videos/skimmy-outbound-crm-demo-poster.webp" type="image/webp" media="(min-width: 768px) and (min-height: 860px)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,900&family=Instrument+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<!-- hero photo (a CSS background): phones get the 440px file, larger screens the 1000px one -->
+<link rel="preload" as="image" href="assets/mahnoor-cutout-440.webp" type="image/webp" fetchpriority="high" media="(max-width: 767px)">
+<link rel="preload" as="image" href="assets/mahnoor-cutout.webp" type="image/webp" fetchpriority="high" media="(min-width: 768px)">
+<link rel="preload" as="image" href="public/videos/skimmy-outbound-crm-demo-poster-960.webp" type="image/webp" media="(min-width: 768px) and (min-height: 860px)">
 <link rel="stylesheet" href="styles.css">
 <script>document.documentElement.classList.add('js')</script>
 <script src="main.js" defer></script>
@@ -66,6 +68,26 @@
   }
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "PurpleStore website built on Odoo",
+  "description": "19-second demo by Mahnoor Umar (AI Agent Engineer, GTM & Outbound Systems): the website for her own modest-fashion brand PurpleStore, built on Odoo, from collections and an upsell in the cart to cash-on-delivery checkout and a confirmed order.",
+  "thumbnailUrl": "https://mahnoor.cloudordinate.com/public/videos/purplestore-website-demo-poster.webp",
+  "contentUrl": "https://mahnoor.cloudordinate.com/public/videos/purplestore-website-demo.mp4",
+  "uploadDate": "2026-12-03",
+  "duration": "PT19S",
+  "inLanguage": "en",
+  "transcript": "This is PurpleStore, my own modest fashion brand, built on Odoo. Custom collections, deal boxes, and filters by colour and fabric. Clear product pages, and add to cart suggests matching hijab pins. Checkout handles cash on delivery and courier advances. Order confirmed in seconds.",
+  "creator": {
+    "@type": "Person",
+    "name": "Mahnoor Umar",
+    "jobTitle": "AI Agent Engineer · GTM & Outbound Systems",
+    "url": "https://mahnoor.cloudordinate.com"
+  }
+}
+</script>
 </head>
 <body>
 <canvas class="contour" id="contour" aria-hidden="true"></canvas>
@@ -79,7 +101,7 @@
       <a href="#experience">Experience</a>
       <a href="#stack">Stack</a>
       <a href="#contact">Contact</a>
-      <a class="btn-cv" href="assets/Mahnoor-Umar-CV.pdf" target="_blank" rel="noopener">Download CV</a>
+      <a class="btn-cv" href="assets/Mahnoor-Umar-CV.pdf?v=2026-12-03" target="_blank" rel="noopener" data-cv aria-haspopup="dialog">View CV</a>
     </div>
   </div>
 </nav>
@@ -169,14 +191,14 @@
           <div class="slider-viewport" data-viewport tabindex="0" role="group" aria-label="Teams I've built for, auto-scrolling">
             <div class="slider-track" data-track>
               <div class="slider-group" data-group>
-                <div class="bf"><b>Skimmy AI</b><span>Australia · voice AI</span><p>Voice agent, outbound system, Hermes, JEV</p></div>
+                <div class="bf"><b>Skimmy AI</b><span>Australia · voice AI</span><p>Outbound system, Hermes, CRM, JEV</p></div>
                 <div class="bf"><b>Payze.nz</b><span>New Zealand · fintech</span><p>Botpress support chatbot</p></div>
                 <div class="bf"><b>Purple Store</b><span>Pakistan · D2C brand</span><p>WhatsApp AI agent</p></div>
                 <div class="bf"><b>Himalayan salt exporter</b><span>Pakistan · B2B export</span><p>Multi-agent lead pipeline</p></div>
                 <div class="bf"><b>US client</b><span>United States · via Upwork</span><p>n8n + OpenAI + Odoo CRM</p></div>
               </div>
               <div class="slider-group" aria-hidden="true">
-                <div class="bf"><b>Skimmy AI</b><span>Australia · voice AI</span><p>Voice agent, outbound system, Hermes, JEV</p></div>
+                <div class="bf"><b>Skimmy AI</b><span>Australia · voice AI</span><p>Outbound system, Hermes, CRM, JEV</p></div>
                 <div class="bf"><b>Payze.nz</b><span>New Zealand · fintech</span><p>Botpress support chatbot</p></div>
                 <div class="bf"><b>Purple Store</b><span>Pakistan · D2C brand</span><p>WhatsApp AI agent</p></div>
                 <div class="bf"><b>Himalayan salt exporter</b><span>Pakistan · B2B export</span><p>Multi-agent lead pipeline</p></div>
@@ -230,14 +252,14 @@
           <p>5-Day AI Agents Intensive Course with Google</p>
           <span class="src mono">Kaggle x Google<span class="src-date">Dec 18, 2025</span></span>
         </a>
-        <button type="button" class="badge zoom" data-src="assets/badges/kaggle-gen-ai-certificate.png" data-alt="Kaggle x Google 5-Day Gen AI Intensive Course certificate of completion">
-          <img src="assets/badges/kaggle-gen-ai-intensive.png" width="512" height="512" alt="Kaggle and Google Gen AI Intensive badge" loading="lazy" decoding="async">
+        <button type="button" class="badge zoom" data-src="assets/badges/kaggle-gen-ai-certificate.webp" data-alt="Kaggle x Google 5-Day Gen AI Intensive Course certificate of completion">
+          <img src="assets/badges/kaggle-gen-ai-intensive.webp" width="192" height="192" alt="Kaggle and Google Gen AI Intensive badge" loading="lazy" decoding="async">
           <b>Gen AI Intensive</b><span class="tier cert">Certificate</span>
           <p>Completed the 5-Day Gen AI Intensive Course with Google</p>
           <span class="src mono">Kaggle x Google<span class="src-date">Apr 22, 2025</span></span>
         </button>
-        <button type="button" class="badge zoom" data-src="assets/badges/kaggle-python-coder-certificate.png" data-alt="Kaggle Python Coder badge certificate, November 13, 2024">
-          <img src="assets/badges/kaggle-python-coder.png" width="512" height="512" alt="Kaggle Python Coder badge" loading="lazy" decoding="async">
+        <button type="button" class="badge zoom" data-src="assets/badges/kaggle-python-coder-certificate.webp" data-alt="Kaggle Python Coder badge certificate, November 13, 2024">
+          <img src="assets/badges/kaggle-python-coder.webp" width="192" height="192" alt="Kaggle Python Coder badge" loading="lazy" decoding="async">
           <b>Python Coder</b><span class="tier cert">Certificate</span>
           <p>Earned the Python Coder badge on Kaggle</p>
           <span class="src mono">Kaggle<span class="src-date">Nov 13, 2024</span></span>
@@ -257,15 +279,12 @@
         <div class="card list tr reveal" id="track-record">
           <h3>Track record</h3>
           <ol class="tr-list">
-            <li class="tr-row"><b class="tr-role">AI Engineer, Outbound &amp; CRM · Skimmy AI <span class="tr-tag">Part-time</span></b><span class="tr-desc">Built the outbound engine: lead scoring, AI-written sequences, CRM and voice follow-ups.</span><span class="tr-date mono">Sep 2026 – now</span></li>
-            <li class="tr-row"><b class="tr-role">AI Voice Agent Developer · Freelance / client builds</b><span class="tr-desc">Voice agents on Retell AI and Vapi wired into n8n: inbound calls, booking, post-call SMS.</span><span class="tr-date mono">2025 – now</span></li>
-            <li class="tr-row"><b class="tr-role">AI Automation Engineer · Hawkr</b><span class="tr-desc">Booking and lead-capture automations, AI agents and email flows for the Hawkr platform.</span><span class="tr-date mono">Aug 2024 – Sep 2026</span></li>
-            <li class="tr-row"><b class="tr-role">AI Automation Engineer · Cloud Ordinate</b><span class="tr-desc">n8n and Make.com workflows and AI agents for client operations.</span><span class="tr-date mono">2024 – 2025</span></li>
-            <li class="tr-row"><b class="tr-role">Software Engineering Intern · 10Pearls</b><span class="tr-desc">Shipped features in a production web stack inside an agile team.</span><span class="tr-date mono">Jun – Aug 2025</span></li>
-            <li class="tr-row"><b class="tr-role">Founder · PurpleStore <span class="tr-tag">E-commerce</span></b><span class="tr-desc">Ran an online store end to end: storefront, orders, ads and customer support.</span><span class="tr-date mono">Mar 2023 – now</span></li>
+            <li class="tr-row"><b class="tr-role">AI Engineer, Outbound &amp; CRM · Skimmy AI <span class="tr-tag">Part-time, Remote (Australia)</span></b><span class="tr-desc">Built Skimmy AI's outbound system end to end in one month: Hermes lead-gen agent, custom CRM (Next.js, TypeScript, PostgreSQL, Go) with mailbox verification, and JEV ICP scoring. Led the product's UI/UX revamp.</span><span class="tr-date mono">Sep 2026 – Present</span></li>
+            <li class="tr-row"><b class="tr-role">AI Automation Engineer · Hawkr <span class="tr-tag">Part-time, Remote (Australia)</span></b><span class="tr-desc">WhatsApp AI sales agent (Arabic/English) with CRM dashboard, Telegram voice agent with human handoff, lead-qualification and outreach pipelines.</span><span class="tr-date mono">Aug 2024 – Sep 2026</span></li>
+            <li class="tr-row"><b class="tr-role">Data Science Intern · 10Pearls <span class="tr-tag">Remote</span></b><span class="tr-desc">Built an AQI prediction model with Random Forest and deployed it as a Streamlit app.</span><span class="tr-date mono">Jun – Aug 2025</span></li>
+            <li class="tr-row"><b class="tr-role">Founder · PurpleStore <span class="tr-tag">Karachi</span></b><span class="tr-desc">Modest fashion brand: 2,788 parcels shipped, 2,344 customers. My automation testbed: WhatsApp AI shopping assistant and automated order-confirmation calls.</span><span class="tr-date mono">Jan 2023 – Apr 2026</span></li>
             <li class="tr-row"><b class="tr-role">BS Computer Science</b><span class="tr-desc">Federal Urdu University, Karachi</span><span class="tr-date mono">2022 – 2026</span></li>
           </ol>
-          <p class="tr-voice mono">Voice stack · Retell · Vapi · n8n · Twilio · Google Sheets</p>
         </div>
         <div class="card list reveal" id="stack">
           <h3>Stack I use</h3>
@@ -285,51 +304,58 @@
 
 <!-- ===================== FOOTER (contact, booking, links) ===================== -->
 <footer class="sf" id="contact">
-  <div class="wrap">
-    <div class="sf-card">
-      <div class="sf-top">
-        <div class="sf-mail">
-          <span class="sf-label mono">Contact</span>
-          <a class="sf-email" href="mailto:mahnouor@gmail.com">mahnouor@gmail.com</a>
-        </div>
-        <div class="sf-book">
-          <a class="sf-btn" href="mailto:mahnouor@gmail.com?subject=Book%20a%20call" data-book>Book a call</a>
-          <span class="sf-note">Usually replies within 24 hours.</span>
-        </div>
+  <canvas class="sf-contour" id="sf-contour" aria-hidden="true"></canvas>
+  <div class="sf-in">
+    <span class="sf-label mono">Contact</span>
+    <a class="sf-email" href="mailto:mahnouor@gmail.com">mahnouor@gmail.com</a>
+    <div><a class="sf-cta" href="mailto:mahnouor@gmail.com?subject=Book%20a%20call" data-book>Book a call ↗</a></div>
+    <div class="sf-cols">
+      <div class="sf-who">
+        <b>Mahnoor Umar</b>
+        <span>AI Agent Engineer · GTM &amp; Outbound Systems</span>
+        <span>Karachi, Pakistan</span>
       </div>
-      <div class="sf-mid">
-        <div class="sf-who">
-          <b>Mahnoor Umar</b>
-          <span>AI Agent Engineer · GTM &amp; Outbound Systems</span>
-          <span class="mono">Karachi, Pakistan</span>
-        </div>
-        <nav class="sf-nav" aria-label="Footer">
-          <span class="sf-label mono">Navigate</span>
-          <ul>
-            <li><a href="#work">Work</a></li>
-            <li><a href="#track-record">Track record</a></li>
-            <li><a href="#clients">Trusted by</a></li>
-            <li><a href="#badges">Badges</a></li>
-            <li><a href="#contact">Contact</a></li>
-          </ul>
-        </nav>
-        <div class="sf-connect">
-          <span class="sf-label mono">Connect</span>
-          <div class="sf-icons">
+      <nav class="sf-nav" aria-label="Footer">
+        <span class="sf-label mono">Navigate</span>
+        <ul>
+          <li><a href="#top">Home</a></li>
+          <li><a href="#work">Work</a></li>
+          <li><a href="#track-record">Track record</a></li>
+          <li><a href="#clients">Clients</a></li>
+          <li><a href="#badges">Badges</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="sf-connect">
+        <span class="sf-label mono">Connect</span>
+        <div class="sf-icons">
             <a href="https://www.linkedin.com/in/mahnoor-umar-a61027226/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.98 3.5a2.48 2.48 0 1 1-4.96 0 2.48 2.48 0 0 1 4.96 0zM.24 8h4.5v14H.24V8zm7.3 0h4.3v1.92h.06c.6-1.14 2.07-2.34 4.26-2.34 4.56 0 5.4 3 5.4 6.9V22h-4.5v-6.68c0-1.6-.03-3.64-2.22-3.64-2.22 0-2.56 1.73-2.56 3.52V22h-4.5V8z"/></svg></a>
             <a href="https://github.com/mahnouor1" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
             <a href="https://www.instagram.com/maha.automates/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
             <a href="mailto:mahnouor@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 6 9 7 9-7"/></svg></a>
           </div>
-        </div>
       </div>
-      <div class="sf-mark" aria-hidden="true"><span>Mahnoor</span></div>
-      <div class="sf-bottom mono"><span>© 2026 Mahnoor</span><a href="#top">Back to top ↑</a></div>
     </div>
+    <div class="sf-bottom mono"><span>© 2026 Mahnoor Umar</span><a href="#top">Back to top ↑</a></div>
   </div>
+  <div class="sf-mark" id="sf-mark" aria-hidden="true"><span id="sf-mark-word">MAHNOOR</span></div>
 </footer>
 
 <!-- ===================== BOOKING MODAL (posts to /api/book) ===================== -->
+<!-- ===================== CV MODAL ("View CV"; phones open the PDF in a new tab instead) ===================== -->
+<dialog class="cvm" id="cv-modal" aria-labelledby="cv-title" aria-modal="true">
+  <div class="cvm-panel">
+    <div class="cvm-bar">
+      <span class="cvm-title" id="cv-title">Mahnoor Umar · CV</span>
+      <div class="cvm-actions">
+        <a class="cvm-dl" href="assets/Mahnoor-Umar-CV.pdf?v=2026-12-03" download="Mahnoor-Umar-CV.pdf">Download PDF</a>
+        <button type="button" class="cvm-x" id="cv-close" aria-label="Close CV">×</button>
+      </div>
+    </div>
+    <iframe class="cvm-frame" id="cv-frame" title="Mahnoor Umar CV (PDF)"></iframe>
+  </div>
+</dialog>
+
 <dialog class="book" id="book" aria-labelledby="book-title">
   <div class="book-card">
     <button type="button" class="book-x" data-book-close aria-label="Close">×</button>
@@ -339,12 +365,12 @@
       <form id="book-form" novalidate>
         <div class="bf-field"><label for="bk-name">Full name</label><input id="bk-name" name="name" type="text" autocomplete="name" maxlength="100" required><span class="bf-err" id="bk-name-err"></span></div>
         <div class="bf-field"><label for="bk-email">Work email</label><input id="bk-email" name="email" type="email" autocomplete="email" maxlength="254" required><span class="bf-err" id="bk-email-err"></span></div>
-        <div class="bf-field"><label for="bk-wa">WhatsApp number</label><input id="bk-wa" name="whatsapp" type="tel" autocomplete="tel" maxlength="24" required aria-describedby="bk-wa-hint"><span class="bf-hint" id="bk-wa-hint">Include country code, e.g. +92 300 1234567</span><span class="bf-err" id="bk-wa-err"></span></div>
-        <div class="bf-field"><label for="bk-company">Company <span class="bf-opt">(optional)</span></label><input id="bk-company" name="company" type="text" autocomplete="organization" maxlength="100"></div>
+        <div class="bf-field"><label for="bk-zone">Timezone</label><select id="bk-zone" name="timeZone" required></select><span class="bf-err" id="bk-zone-err"></span></div>
         <div class="bf-row">
-          <div class="bf-field"><label for="bk-date">Preferred date</label><input id="bk-date" name="date" type="date" required><span class="bf-err" id="bk-date-err"></span></div>
-          <div class="bf-field"><label for="bk-time">Preferred time</label><select id="bk-time" name="time" required aria-describedby="bk-tz"><option value="">Pick a date first</option></select><span class="bf-hint" id="bk-tz"></span><span class="bf-err" id="bk-time-err"></span></div>
+          <div class="bf-field"><label for="bk-date">Date</label><input id="bk-date" name="date" type="date" required><span class="bf-err" id="bk-date-err"></span></div>
+          <div class="bf-field"><label for="bk-time">Time</label><select id="bk-time" name="time" required aria-describedby="bk-tz"><option value="">Pick a date first</option></select><span class="bf-err" id="bk-time-err"></span></div>
         </div>
+        <p class="bf-hint bf-tz-note" id="bk-tz"></p>
         <div class="bf-field"><label for="bk-notes">What do you want to build? <span class="bf-opt">(optional)</span></label><textarea id="bk-notes" name="notes" rows="4" maxlength="1000"></textarea><span class="bf-hint"><span id="bk-count">0</span> / 1000</span></div>
         <div class="bf-hp" aria-hidden="true"><label for="bk-website">Website</label><input id="bk-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
         <div class="bf-alert" id="book-error" role="alert" hidden></div>
