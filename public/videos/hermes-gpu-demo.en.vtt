@@ -1,0 +1,37 @@
+WEBVTT
+
+0
+00:00:00.060 --> 00:00:02.492
+Can a free GPU replace paid model calls?
+
+1
+00:00:02.669 --> 00:00:05.571
+Two free T4 GPUs on Kaggle, checked first.
+
+2
+00:00:05.748 --> 00:00:08.159
+Ollama serves the model across both cards.
+
+3
+00:00:08.336 --> 00:00:12.646
+Qwen3 30B, with 64K context and tools confirmed.
+
+4
+00:00:12.823 --> 00:00:14.786
+A speed test on a real lead prompt.
+
+5
+00:00:14.963 --> 00:00:17.182
+Tool calling works, OpenAI-style.
+
+6
+00:00:17.360 --> 00:00:19.706
+A key-protected proxy blocks everything else.
+
+7
+00:00:19.884 --> 00:00:21.846
+ngrok exposes it to my agents.
+
+8
+00:00:22.024 --> 00:00:24.883
+The goal: same lead quality, near-zero model cost.
