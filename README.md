@@ -8,6 +8,9 @@ styles.css   all styles; colours and fonts are tokens at the top (:root)
 main.js      PROJECTS array at the top, layout code below (work grid, contour background, name block, lightbox)
 assets/      photo, project screenshots, CV
 ```
+## Project Status
+
+This project is actively maintained.
 
 ## Common edits
 
