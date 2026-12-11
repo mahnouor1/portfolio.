@@ -12,6 +12,12 @@ assets/      photo, project screenshots, CV
 
 This project is actively maintained.
 
+## Features
+
+- Easy to use
+- Simple setup
+- Clean and intuitive interface
+
 ## Common edits
 
 **Replace the photo**
