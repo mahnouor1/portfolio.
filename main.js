@@ -22,7 +22,7 @@ const FEEDBACK = [
 ];
 
 /*
-  PROJECTS: shown in "Selected work", in this order. The first two get the large cards.
+  PROJECTS: shown in "Selected work", in this order. The first two sit side by side in the top row.
 
   HOW TO ADD A PROJECT
   1. Put a screenshot in assets/projects/ (WebP, about 800-1400px wide).
@@ -35,6 +35,9 @@ const FEEDBACK = [
      imageAlt  what the screenshot shows
      demo      optional demo video shown in the frame instead of the image
                { webm, mp4, poster, captions, size, label, transcript }; files live in public/videos/
+     popup     optional video opened in a popup by a button on the image (top-row cards only)
+               { mp4, size, label, button }
+     small     false when there is no "-800.webp" copy of a 1600px+ image
      desc      the full description (shown under "Details")
      proof     the one-line metric under the title (optional; without it the first sentence of desc is used)
      stack     tech chips
@@ -72,6 +75,22 @@ const PROJECTS = [
     proof: "857 leads in the CRM · 188 qualified · 278 verified emails",
     stack: ["n8n", "Gemini", "Custom CRM", "Mailbox verification", "SMTP", "Oracle Cloud VPS"],
     links: [["See the CRM roadmap ↗", "https://crm-roadmap-xi.vercel.app/"]],
+  },
+  {
+    title: "Pyng, a to-do list you talk to",
+    tag: "Open source · Chrome extension", tagType: "live",
+    image: "assets/projects/pyng-card.webp", imageSize: [1920, 900], small: false,
+    imageAlt: "Pyng Chrome extension: a spoken Urdu sentence next to the popup with the tasks it created",
+    popup: {
+      mp4: "public/videos/pyng-demo.mp4",
+      size: [1080, 1350],
+      label: "Pyng demo: a spoken sentence becomes tasks with dates, times and reminders",
+      button: "▶ Watch demo",
+    },
+    desc: "Pyng is an open-source Chrome extension I built. Say your day out loud in English, Urdu or Roman Urdu, and one sentence can become several tasks with the right dates, times and reminders. Groq Whisper turns the voice into text and an LLM turns the text into tasks. You can also mark tasks done or snooze them by voice. Tasks stay in your browser, and it uses your own free Groq key.",
+    proof: "Speak English, Urdu or a mix. AI sets the tasks and reminders.",
+    stack: ["JavaScript", "Chrome MV3", "Groq Whisper", "LLM parsing"],
+    links: [["See it on GitHub ↗", "https://github.com/mahnouor1/to-do-voice-extension"]],
   },
   {
     title: "Hawkr, an AI sales agent for WhatsApp",
@@ -238,25 +257,56 @@ function shotHTML(p, eager) {
   }
   const size = p.imageSize || [800, 500];
   const kind = shotKind(size);
+  const small = size[0] >= 1600 && p.small !== false;
   return `<button type="button" class="pc-shot zoom ${kind}" data-src="${esc(p.image)}" data-alt="${esc(p.imageAlt)}" aria-label="Open full-size image: ${esc(p.imageAlt)}">
-      <img src="${esc(size[0] >= 1600 ? smallShot(p.image) : p.image)}"${size[0] >= 1600 ? ` srcset="${esc(smallShot(p.image))} 800w, ${esc(p.image)} ${size[0]}w" sizes="(max-width: 767px) 92vw, 560px"` : ""} width="${size[0]}" height="${size[1]}" alt="${esc(p.imageAlt)}" ${eager ? "" : 'loading="lazy"'} decoding="async">
+      <img src="${esc(small ? smallShot(p.image) : p.image)}"${small ? ` srcset="${esc(smallShot(p.image))} 800w, ${esc(p.image)} ${size[0]}w" sizes="(max-width: 767px) 92vw, 560px"` : ""} width="${size[0]}" height="${size[1]}" alt="${esc(p.imageAlt)}" ${eager ? "" : 'loading="lazy"'} decoding="async">
     </button>${kind === "tall" ? '<span class="pc-hint" aria-hidden="true">Hover to scroll ↓</span>' : ""}`;
 }
 
-function cardHTML(p, i) {
-  const links = p.links ? `<div class="pc-links">${p.links.map(([t, u]) => `<a class="more" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</div>` : "";
-  return `<li class="pc${i === 0 ? " pc-lg" : ""}">
+const linkHTML = (p) => (p.links || []).map(([t, u]) => `<a class="more" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("");
+const transcriptHTML = (p) => p.demo && p.demo.transcript ? `<details class="demo-transcript"><summary>Video transcript</summary><p>${esc(p.demo.transcript)}</p></details>` : "";
+
+// top row: two equal cards side by side, media edge to edge on top, text below;
+// the link and a "Details +" toggle share the last line, the description opens under it
+function duoHTML(p, i) {
+  const pop = p.popup ? `<button class="demo-video__sound pc-pop" type="button" data-popup="${esc(p.popup.mp4)}" data-popup-label="${esc(p.popup.label)}" data-popup-size="${esc((p.popup.size || [1080, 1350]).join(","))}" aria-haspopup="dialog">${esc(p.popup.button || "▶ Watch demo")}</button>` : "";
+  return `<li class="pc pc-duo">
     <div class="pc-stage">
       <div class="pc-frame">
         <div class="pc-bar" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="pc-view">${shotHTML(p, i < 2)}</div>
+        <div class="pc-view">${shotHTML(p, true)}</div>
+        ${pop}
       </div>
     </div>
     <div class="pc-body">
       <div class="pc-tags"><span class="chip ${esc(p.tagType)}">${esc(p.tag)}</span></div>
       <h3>${esc(p.title)}</h3>
       <p class="pc-sum">${esc(summary(p))}</p>
-      <details class="pc-more"><summary>Details</summary><p>${esc(p.desc)}</p>${p.demo && p.demo.transcript ? `<details class="demo-transcript"><summary>Video transcript</summary><p>${esc(p.demo.transcript)}</p></details>` : ""}</details>
+      <div class="stack">${p.stack.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+      <div class="pc-row">
+        <div class="pc-links">${linkHTML(p)}</div>
+        <button class="pc-dt" type="button" aria-expanded="false" aria-controls="pc-dp-${i}">Details</button>
+      </div>
+      <div class="pc-dp" id="pc-dp-${i}" hidden><p>${esc(p.desc)}</p>${transcriptHTML(p)}</div>
+    </div>
+  </li>`;
+}
+
+function cardHTML(p, i) {
+  if (i < 2) return duoHTML(p, i);
+  const links = p.links ? `<div class="pc-links">${linkHTML(p)}</div>` : "";
+  return `<li class="pc">
+    <div class="pc-stage">
+      <div class="pc-frame">
+        <div class="pc-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="pc-view">${shotHTML(p, i < 3)}</div>
+      </div>
+    </div>
+    <div class="pc-body">
+      <div class="pc-tags"><span class="chip ${esc(p.tagType)}">${esc(p.tag)}</span></div>
+      <h3>${esc(p.title)}</h3>
+      <p class="pc-sum">${esc(summary(p))}</p>
+      <details class="pc-more"><summary>Details</summary><p>${esc(p.desc)}</p>${transcriptHTML(p)}</details>
       <div class="stack">${p.stack.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
       ${links}
     </div>
@@ -359,6 +409,55 @@ function lightbox() {
   // Esc closes natively; a click on the backdrop lands on the dialog itself
   dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target === img) dlg.close(); });
   if (close) close.addEventListener("click", () => dlg.close());
+}
+
+/* ---------- Top-row cards: "Details +" opens the description under the link row ---------- */
+function duoDetails() {
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".pc-dt");
+    if (!btn) return;
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    const open = btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", String(open));
+    if (panel) panel.hidden = !open;
+  });
+}
+
+/* ---------- Video popup ("▶ Watch demo") ----------
+   The video file is only requested after the click. Plays with sound and controls,
+   fits the screen height without cropping. Closes with ×, Esc or a click outside; closing stops it. */
+function videoPopup() {
+  const dlg = document.getElementById("vpop");
+  const video = document.getElementById("vpop-video");
+  const closeBtn = document.getElementById("vpop-close");
+  if (!dlg || !video || typeof dlg.showModal !== "function") return;
+  let opener = null;
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-popup]");
+    if (!btn) return;
+    opener = btn;
+    const [w, h] = btn.dataset.popupSize.split(",").map(Number);
+    dlg.style.setProperty("--vr", `${w} / ${h}`);
+    video.setAttribute("aria-label", btn.dataset.popupLabel || "Demo video");
+    // only one video talks at a time: mute the card demos
+    document.querySelectorAll("video[data-autoplay-lazy]").forEach((v) => { v.muted = true; });
+    video.src = btn.dataset.popup;
+    video.muted = false;
+    dlg.showModal();
+    closeBtn.focus();
+    const r = video.play(); if (r) r.catch(() => {});
+  });
+  const close = () => { if (dlg.open) dlg.close(); };
+  closeBtn.addEventListener("click", close);
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); }); // the dark area around the video
+  dlg.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } });
+  dlg.addEventListener("close", () => {
+    video.pause();
+    video.removeAttribute("src");
+    video.load(); // stops the download too
+    if (opener && opener.focus) opener.focus();
+  });
 }
 
 /* 3D simplex noise (Stefan Gustavson's reference version), same seed every time: shared by both contour drawings */
@@ -550,28 +649,23 @@ function contour() {
   });
 }
 
-/* ---------- Name block: construction drawing + looping letter highlight ---------- */
+/* ---------- Name block: gold construction lines around I'M MAHNOOR ----------
+   The block is drawn in its final state by CSS; this only places the lines, frame, corners and
+   cross from the font's real metrics, and again whenever the size or font changes. */
 function nameBlock() {
-  const hero = document.getElementById("top");
   const wm = document.getElementById("wm");
   const row = document.getElementById("wm-row");
   const name = document.getElementById("wm-name");
-  const word = document.getElementById("wm-word");
   const layer = document.getElementById("wm-layer");
-  const fill = document.getElementById("wm-fill");
-  const hover = document.getElementById("wm-hover");
-  if (!hero || !wm || !row || !name || !word || !layer) return;
-  const letters = [...word.querySelectorAll(".ltr")];
+  if (!wm || !row || !name || !layer) return;
   const im = row.querySelector(".im");
   const marker = name.querySelector(".wm-base");
   const ctx = document.createElement("canvas").getContext("2d"); // used only to measure text, never drawn
-  fill.innerHTML = letters.map((_, i) => `<i style="--i:${i}"></i>`).join("");
-  const blocks = [...fill.children];
 
   // five guide lines: top and bottom of the font box dashed, the other three solid
   const KEYS = ["asc", "cap", "xh", "base", "desc"];
   layer.innerHTML =
-    KEYS.map((k, i) => `<span class="wm-line${k === "asc" || k === "desc" ? " dash" : ""}" data-k="${k}" style="--i:${i}"></span>`).join("") +
+    KEYS.map((k) => `<span class="wm-line${k === "asc" || k === "desc" ? " dash" : ""}" data-k="${k}"></span>`).join("") +
     '<span class="wm-frame"></span>' +
     '<span class="wm-corner"></span><span class="wm-corner"></span><span class="wm-corner"></span><span class="wm-corner"></span>' +
     '<span class="wm-cross"></span>';
@@ -579,8 +673,6 @@ function nameBlock() {
   const frame = layer.querySelector(".wm-frame");
   const corners = [...layer.querySelectorAll(".wm-corner")];
   const cross = layer.querySelector(".wm-cross");
-
-  let g = null; // last measurement
 
   function measure() {
     const r = wm.getBoundingClientRect();
@@ -606,57 +698,17 @@ function nameBlock() {
     Object.assign(frame.style, { left: `${L}px`, top: `${T}px`, width: `${R - L}px`, height: `${B - T}px` });
     [[L, T], [R, T], [L, B], [R, B]].forEach(([x, yy], i) => { corners[i].style.left = `${x}px`; corners[i].style.top = `${yy}px`; });
     cross.style.left = "0px"; cross.style.top = `${base}px`;
-
-    // letter columns, relative to the name box's padding edge (where the highlight blocks and hover column are positioned)
-    const nb = name.getBoundingClientRect();
-    const bw = parseFloat(getComputedStyle(name).borderTopWidth) || 0;
-    const ox = nb.left + bw, oy = nb.top + bw;
-    g = { cols: letters.map((l) => { const b = l.getBoundingClientRect(); return { x: b.left - ox, w: b.width }; }) };
-
-    // highlight blocks: each runs from its letter's left edge to the next letter's, the first and last reach the box edges
-    const inner = nb.width - 2 * bw;
-    blocks.forEach((el, i) => {
-      const x0 = i === 0 ? 0 : g.cols[i].x;
-      const x1 = i === blocks.length - 1 ? inner : g.cols[i + 1].x;
-      Object.assign(el.style, { left: `${x0}px`, width: `${Math.max(0, x1 - x0 + (i < blocks.length - 1 ? 1 : 0))}px` }); // 1px overlap: no seams
-    });
   }
 
-  let started = false;
-  function start() {
-    if (started) return;
-    started = true;
-    measure();
-    hero.classList.add("go");
-    const tagHl = document.getElementById("tag-hl");
-    if (reduceMotion) { wm.classList.add("boxed", "done"); if (tagHl) tagHl.classList.add("on"); return; } // CSS shows the full yellow box, no loop
-    // the box frame and its shadow appear as the name settles, then the letter highlight loops forever (CSS keyframes)
-    setTimeout(() => wm.classList.add("boxed"), 600);
-    setTimeout(() => wm.classList.add("done", "loop"), 700);
-    // marker under "AI systems" sweeps in once MAHNOOR's first fill pass ends (loop start 700 + last letter 720 + 200 ease)
-    if (tagHl) setTimeout(() => tagHl.classList.add("on"), 1650);
-  }
-  const fontReady = document.fonts && document.fonts.load
-    ? document.fonts.load("italic 900 84px Archivo").then(() => document.fonts.ready)
-    : Promise.resolve();
-  fontReady.then(start, start);
-  setTimeout(start, 1200); // never wait longer than this for the font
-
+  measure();
   let raf = 0;
   const remeasure = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(measure); };
   if ("ResizeObserver" in window) new ResizeObserver(remeasure).observe(wm);
   window.addEventListener("resize", remeasure);
-  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", remeasure);
-
-  // mouse only: a slightly darker column over the letter under the pointer, once the box is in place
-  word.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse" || !wm.classList.contains("done") || !g) return;
-    const i = letters.indexOf(e.target.closest(".ltr"));
-    if (i < 0) return;
-    const c = g.cols[i];
-    Object.assign(hover.style, { left: `${c.x}px`, width: `${c.w}px`, opacity: "1" });
-  });
-  word.addEventListener("pointerleave", () => { hover.style.opacity = "0"; });
+  if (document.fonts) {
+    if (document.fonts.ready) document.fonts.ready.then(remeasure);
+    if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", remeasure);
+  }
 }
 
 /* ---------- Sticker photo: fallback + protection ---------- */
@@ -1238,6 +1290,8 @@ renderProjects();
 demoVideos();
 renderReels();
 lightbox();
+duoDetails();
+videoPopup();
 sliders();
 feedbackPanel();
 reveal();

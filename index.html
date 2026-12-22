@@ -20,7 +20,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>●</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,900&family=Instrument+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,900&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <!-- hero photo (a CSS background): phones get the 440px file, larger screens the 1000px one -->
 <link rel="preload" as="image" href="assets/mahnoor-cutout-440.webp" type="image/webp" fetchpriority="high" media="(max-width: 767px)">
 <link rel="preload" as="image" href="assets/mahnoor-cutout.webp" type="image/webp" fetchpriority="high" media="(min-width: 768px)">
@@ -121,17 +121,18 @@
           <span class="wm-layer" id="wm-layer" aria-hidden="true"></span>
           <span class="wm-row" id="wm-row">
             <span class="im">I'm</span>
-            <span class="name" id="wm-name"><span class="wm-fill" id="wm-fill" aria-hidden="true"></span><span class="wm-hover" id="wm-hover" aria-hidden="true"></span><span class="sr-only">Mahnoor</span><span class="wm-word" id="wm-word" aria-hidden="true"><span class="ltr">M</span><span class="ltr">A</span><span class="ltr">H</span><span class="ltr">N</span><span class="ltr">O</span><span class="ltr">O</span><span class="ltr">R</span></span><span class="wm-base" aria-hidden="true"></span></span>
+            <span class="name" id="wm-name"><span class="sr-only">Mahnoor</span><span class="wm-word" aria-hidden="true">MAHNOOR</span><span class="wm-base" aria-hidden="true"></span></span>
           </span>
         </span>
-        <span class="tagline hero-up"><span class="tl">I build <span class="hl" id="tag-hl">AI systems</span></span> <span class="tl">that scale.</span></span>
+        <span class="tagline"><span class="tl">I build <span class="hl">AI systems</span></span> <span class="tl">that scale.</span></span>
       </h1>
 
-      <div class="reach hero-up" aria-label="Reach me">
+      <div class="reach" aria-label="Reach me">
         <a class="r-yellow" href="mailto:mahnouor@gmail.com">Email</a>
         <a href="mailto:mahnouor@gmail.com?subject=Book%20a%20call" data-book>Book a call</a>
         <a href="https://www.linkedin.com/in/mahnoor-umar-a61027226/" target="_blank" rel="noopener">LinkedIn</a>
         <a class="r-dark" href="https://github.com/mahnouor1" target="_blank" rel="noopener">GitHub</a>
+        <a class="r-x" href="https://x.com/mahnouor" target="_blank" rel="noopener" aria-label="X (Twitter)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
       </div>
     </div>
 
@@ -146,7 +147,7 @@
       <span class="tag tag-role mono">AI Agent Engineer</span>
     </figure>
 
-    <div class="stats hero-up" aria-label="Numbers">
+    <div class="stats" aria-label="Numbers">
       <div class="stat"><b>1 <em>month</em></b><span>to build Skimmy's outbound system, from lead scraping to sending</span></div>
       <div class="stat"><b>188</b><span>qualified leads in Skimmy's CRM, each with a verified mailbox</span></div>
       <div class="stat"><b>5.0<em>★</em></b><span>Upwork rating on my n8n + Odoo CRM build</span></div>
@@ -393,6 +394,12 @@
     <rect x="0.18" y="0" width="0.64" height="0.61"/>
   </clipPath>
 </svg>
+
+<!-- ===================== VIDEO POPUP ("Watch demo"; the video loads on click) ===================== -->
+<dialog class="vpop" id="vpop" aria-label="Demo video">
+  <button type="button" class="vpop-x" id="vpop-close" aria-label="Close video">×</button>
+  <video class="vpop-video" id="vpop-video" controls playsinline preload="none"></video>
+</dialog>
 
 <dialog class="lightbox" id="lightbox" aria-label="Full-size image">
   <button type="button" class="lb-close" id="lightbox-close" aria-label="Close">×</button>
