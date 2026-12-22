@@ -35,9 +35,12 @@ const FEEDBACK = [
      imageAlt  what the screenshot shows
      demo      optional demo video shown in the frame instead of the image
                { webm, mp4, poster, captions, size, label, transcript }; files live in public/videos/
-     popup     optional video opened in a popup by a button on the image (top-row cards only)
-               { mp4, size, label, button }
+               webm and captions are optional; small: false when there is no "-poster-960.webp" copy
      small     false when there is no "-800.webp" copy of a 1600px+ image
+     results   small chart shown under the title on the two top cards (replaces the grey line):
+               { title, note, aria, big, bigNote, max, rows: [{ label, value, text, hl }] }  bars from 0 to max
+               { title, note, aria, big, bigNote, timeline: true, axis: [left, middle, right],
+                 rows: [{ label, start, width }] }  start and width in % of the timeline
      desc      the full description (shown under "Details")
      proof     the one-line metric under the title (optional; without it the first sentence of desc is used)
      stack     tech chips
@@ -72,7 +75,18 @@ const PROJECTS = [
       transcript: "I built Skimmy AI's outbound system in one month. One dashboard: 857 leads, 188 qualified, 278 verified emails. Every lead is checked for ICP fit, website and mailbox, live over SMTP. Hermes, my lead discovery agent, turns a plain-English request into qualified leads. It runs daily on a schedule. Fifty runs, zero manual work. Qualified leads auto-enroll into campaigns, and n8n sends the emails. Analytics track replies, bounces and opt-outs in one place. Jev, my AI classifier, scores every lead hot, warm or cold.",
     },
     desc: "As AI Engineer for Outbound & CRM I built everything that feeds Skimmy's sales. Hermes finds leads, the CRM imports them, removes duplicates, checks each website and verifies the mailbox, JEV scores them, and n8n + Gemini sends the emails. Sending is capped per inbox so the domain stays healthy.",
-    proof: "857 leads in the CRM · 188 qualified · 278 verified emails",
+    results: {
+      title: "Results so far", note: "· up from 857 leads in this video",
+      aria: "Results so far: 1,456 leads found, 980 ruled out, 277 qualified and 192 emailed. Bounce rate 0.5 percent on 192 emails.",
+      max: 1456,
+      rows: [
+        { label: "Leads found", value: 1456, text: "1,456" },
+        { label: "Ruled out", value: 980, text: "980" },
+        { label: "Qualified", value: 277, text: "277", hl: true },
+        { label: "Emailed", value: 192, text: "192" },
+      ],
+      big: "0.5%", bigNote: "bounce rate on 192 emails",
+    },
     stack: ["n8n", "Gemini", "Custom CRM", "Mailbox verification", "SMTP", "Oracle Cloud VPS"],
     links: [["See the CRM roadmap ↗", "https://crm-roadmap-xi.vercel.app/"]],
   },
@@ -81,16 +95,26 @@ const PROJECTS = [
     tag: "Open source · Chrome extension", tagType: "live",
     image: "assets/projects/pyng-card.webp", imageSize: [1920, 900], small: false,
     imageAlt: "Pyng Chrome extension: a spoken Urdu sentence next to the popup with the tasks it created",
-    popup: {
-      mp4: "public/videos/pyng-demo.mp4",
-      size: [1080, 1350],
-      label: "Pyng demo: a spoken sentence becomes tasks with dates, times and reminders",
-      button: "▶ Watch demo",
+    demo: {
+      mp4: "public/videos/pyng-demo-wide.mp4",
+      poster: "public/videos/pyng-demo-wide-poster.webp", small: false,
+      size: [1280, 600],
+      label: "Pyng demo by Mahnoor Umar: one spoken voice note becomes three tasks with the right dates, times and reminders",
     },
     desc: "Pyng is an open-source Chrome extension I built. Say your day out loud in English, Urdu or Roman Urdu, and one sentence can become several tasks with the right dates, times and reminders. Groq Whisper turns the voice into text and an LLM turns the text into tasks. You can also mark tasks done or snooze them by voice. Tasks stay in your browser, and it uses your own free Groq key.",
-    proof: "Speak English, Urdu or a mix. AI sets the tasks and reminders.",
+    results: {
+      title: "One voice note, sorted by AI", note: "· real run from this demo",
+      aria: "One voice note, sorted by AI, real run from this demo: in 9 seconds of speaking, three tasks were created: Meeting at 10 PM, Reel script today, and Gym tomorrow. Rated 5.0 stars from 4 store ratings, with visitors from 4 countries.",
+      timeline: true, axis: ["0 s", "speaking time", "9 s"],
+      rows: [
+        { label: "Meeting, 10 PM", start: 0, width: 50.5 },
+        { label: "Reel script, today", start: 52.6, width: 27.4 },
+        { label: "Gym, tomorrow", start: 84.2, width: 15.8 },
+      ],
+      big: "5.0 ★", bigNote: "4 store ratings · visitors from 4 countries",
+    },
     stack: ["JavaScript", "Chrome MV3", "Groq Whisper", "LLM parsing"],
-    links: [["See it on GitHub ↗", "https://github.com/mahnouor1/to-do-voice-extension"]],
+    links: [["Add to Chrome ↗", "https://chromewebstore.google.com/detail/pyng/gkbbngbajagpgbhfhaidogkgnkljgjfd"]],
   },
   {
     title: "Hawkr, an AI sales agent for WhatsApp",
@@ -243,11 +267,12 @@ const smallShot = (src) => src.replace(/\.webp(\?.*)?$/, "-800.webp$1");
 function shotHTML(p, eager) {
   if (p.demo) {
     const v = p.demo, [w, h] = v.size || [1920, 1080];
+    const poster = v.small === false ? v.poster : cardPoster(v.poster);
     return `<figure class="demo-video" itemscope itemtype="https://schema.org/VideoObject">
-      <video class="demo-video__player" muted loop playsinline preload="none" ${eager ? "poster" : "data-poster"}="${esc(cardPoster(v.poster))}" width="${w}" height="${h}" aria-label="${esc(v.label)}" data-autoplay-lazy>
-        <source data-src="${esc(v.webm)}" type="video/webm">
+      <video class="demo-video__player" muted loop playsinline preload="none" ${eager ? "poster" : "data-poster"}="${esc(poster)}" width="${w}" height="${h}" aria-label="${esc(v.label)}" data-autoplay-lazy>
+        ${v.webm ? `<source data-src="${esc(v.webm)}" type="video/webm">` : ""}
         <source data-src="${esc(v.mp4)}" type="video/mp4">
-        <track kind="captions" data-src="${esc(v.captions)}" srclang="en" label="English" default>
+        ${v.captions ? `<track kind="captions" data-src="${esc(v.captions)}" srclang="en" label="English" default>` : ""}
       </video>
       <button class="demo-video__sound" type="button" aria-label="Play with sound">▶ Play with sound</button>
     </figure>`;
@@ -266,22 +291,35 @@ function shotHTML(p, eager) {
 const linkHTML = (p) => (p.links || []).map(([t, u]) => `<a class="more" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("");
 const transcriptHTML = (p) => p.demo && p.demo.transcript ? `<details class="demo-transcript"><summary>Video transcript</summary><p>${esc(p.demo.transcript)}</p></details>` : "";
 
+// results chart on a top card: bars from 0 to max (number after each bar), or a timeline of spans; big number on the right
+function resultsHTML(r) {
+  const rows = r.rows.map((row) => r.timeline
+    ? `<span class="res-l">${esc(row.label)}</span><span class="res-track res-tl"><i class="hl" style="left:${row.start}%;width:${row.width}%"></i></span>`
+    : `<span class="res-l">${esc(row.label)}</span><span class="res-track"><i${row.hl ? ' class="hl"' : ""} style="--f:${row.value / r.max}"></i><em>${esc(row.text)}</em></span>`).join("");
+  const axis = r.timeline && r.axis ? `<span></span><span class="res-axis">${r.axis.map((a) => `<span>${esc(a)}</span>`).join("")}</span>` : "";
+  return `<div class="pc-res" role="img" aria-label="${esc(r.aria)}">
+        <p class="res-h"><b>${esc(r.title)}</b> <span>${esc(r.note)}</span></p>
+        <div class="res-grid">
+          <div class="res-bars${r.timeline ? " is-tl" : ""}">${rows}${axis}</div>
+          <div class="res-big"><b>${esc(r.big)}</b><span>${esc(r.bigNote)}</span></div>
+        </div>
+      </div>`;
+}
+
 // top row: two equal cards side by side, media edge to edge on top, text below;
 // the link and a "Details +" toggle share the last line, the description opens under it
 function duoHTML(p, i) {
-  const pop = p.popup ? `<button class="demo-video__sound pc-pop" type="button" data-popup="${esc(p.popup.mp4)}" data-popup-label="${esc(p.popup.label)}" data-popup-size="${esc((p.popup.size || [1080, 1350]).join(","))}" aria-haspopup="dialog">${esc(p.popup.button || "▶ Watch demo")}</button>` : "";
   return `<li class="pc pc-duo">
     <div class="pc-stage">
       <div class="pc-frame">
         <div class="pc-bar" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="pc-view">${shotHTML(p, true)}</div>
-        ${pop}
       </div>
     </div>
     <div class="pc-body">
       <div class="pc-tags"><span class="chip ${esc(p.tagType)}">${esc(p.tag)}</span></div>
       <h3>${esc(p.title)}</h3>
-      <p class="pc-sum">${esc(summary(p))}</p>
+      ${p.results ? resultsHTML(p.results) : `<p class="pc-sum">${esc(summary(p))}</p>`}
       <div class="stack">${p.stack.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
       <div class="pc-row">
         <div class="pc-links">${linkHTML(p)}</div>
@@ -420,43 +458,6 @@ function duoDetails() {
     const open = btn.getAttribute("aria-expanded") !== "true";
     btn.setAttribute("aria-expanded", String(open));
     if (panel) panel.hidden = !open;
-  });
-}
-
-/* ---------- Video popup ("▶ Watch demo") ----------
-   The video file is only requested after the click. Plays with sound and controls,
-   fits the screen height without cropping. Closes with ×, Esc or a click outside; closing stops it. */
-function videoPopup() {
-  const dlg = document.getElementById("vpop");
-  const video = document.getElementById("vpop-video");
-  const closeBtn = document.getElementById("vpop-close");
-  if (!dlg || !video || typeof dlg.showModal !== "function") return;
-  let opener = null;
-
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-popup]");
-    if (!btn) return;
-    opener = btn;
-    const [w, h] = btn.dataset.popupSize.split(",").map(Number);
-    dlg.style.setProperty("--vr", `${w} / ${h}`);
-    video.setAttribute("aria-label", btn.dataset.popupLabel || "Demo video");
-    // only one video talks at a time: mute the card demos
-    document.querySelectorAll("video[data-autoplay-lazy]").forEach((v) => { v.muted = true; });
-    video.src = btn.dataset.popup;
-    video.muted = false;
-    dlg.showModal();
-    closeBtn.focus();
-    const r = video.play(); if (r) r.catch(() => {});
-  });
-  const close = () => { if (dlg.open) dlg.close(); };
-  closeBtn.addEventListener("click", close);
-  dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); }); // the dark area around the video
-  dlg.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } });
-  dlg.addEventListener("close", () => {
-    video.pause();
-    video.removeAttribute("src");
-    video.load(); // stops the download too
-    if (opener && opener.focus) opener.focus();
   });
 }
 
@@ -1291,7 +1292,6 @@ demoVideos();
 renderReels();
 lightbox();
 duoDetails();
-videoPopup();
 sliders();
 feedbackPanel();
 reveal();
